@@ -383,11 +383,35 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 @else
     <option value="ANSI B16.5 #300" disabled>ANSI B16.5 #300 (no disponible para esta medida)</option>
 @endif
-            {{-- Conexion SAE 3000 y DIN 20504: sin tabla dimensional validada. --}}
-            <option value="SAE 3000" disabled>SAE 3000 (pendiente de validacion tecnica)</option>
-            <option value="DIN 20504" disabled>DIN 20504 (pendiente de validacion tecnica)</option>
-            {{-- DIN 2501 existe para ensayos internos, no para generar fichas publicas. --}}
-            <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
+            {{-- SAE 3000 y DIN 20504 no disponen de geometria catalogada. --}}
+            <option value="SAE 3000" disabled>SAE 3000 (sin tabla dimensional verificada)</option>
+            <option value="DIN 20504" disabled>DIN 20504 (sin tabla dimensional verificada)</option>
+            {{-- DIN 2501: existen tablas internas PN6/10/16/25 para NPS
+                 8,10,12,14,16,20 en los modelos 1110/2210. Ninguna
+                 combinacion esta autorizada para generar fichas publicas. --}}
+            @php
+                $esModeloDin = in_array((string) $modelo, ['1110', '2210'], true);
+                $filaDin = $esModeloDin
+                    ? \App\Services\DimensionesOriginalesJuntaService::buscar(
+                        (string) $modelo,
+                        trim((string) ($filaBrida[1] ?? ''))
+                    )
+                    : null;
+            @endphp
+            @foreach(['PN6', 'PN10', 'PN16', 'PN25'] as $pnDin)
+                @php
+                    $dinCatalogada = $filaDin !== null
+                        && \App\Services\DimensionesBridaService::combinacionDisponible(
+                            $filaDin,
+                            (string) $modelo,
+                            'DIN 2501 ' . $pnDin
+                        );
+                @endphp
+                <option value="DIN 2501 {{ $pnDin }}" disabled>
+                    DIN 2501 {{ $pnDin }}
+                    ({{ $dinCatalogada ? 'dimensiones catalogadas; pendiente de aprobacion de ingenieria' : 'sin dimensiones para este modelo y medida' }})
+                </option>
+            @endforeach
           </select>
   
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
