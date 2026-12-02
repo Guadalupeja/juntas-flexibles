@@ -73,6 +73,37 @@ class EstadoNormativasSelectorTest extends TestCase
         }
     }
 
+    public function test_asme_b1647_sin_serie_mantiene_las_filas_originales(): void
+    {
+        foreach (['1110', '2210'] as $modelo) {
+            foreach (['12', '30', '40', '60', '72'] as $nps) {
+                $original = DimensionesOriginalesJuntaService::buscar($modelo, $nps);
+                $this->assertNotNull($original);
+                $this->assertTrue(
+                    DimensionesBridaService::opcionOriginalPermitida($modelo, 'ASME B16.47')
+                );
+                $this->assertFalse(
+                    DimensionesBridaService::combinacionDisponible($original, $modelo, 'ASME B16.47')
+                );
+                $this->assertSame(
+                    $original,
+                    DimensionesBridaService::aplicar($original, $modelo, 'ASME B16.47')
+                );
+            }
+        }
+
+        foreach (['111C', '111E', '1120', '1130'] as $modelo) {
+            $this->assertTrue(
+                DimensionesBridaService::opcionOriginalPermitida($modelo, 'ASME B16.47')
+            );
+        }
+        foreach (['ASME B16.47 Serie A Clase 150', 'ASME B16.47 Serie B Clase 150'] as $variante) {
+            $this->assertFalse(
+                DimensionesBridaService::opcionOriginalPermitida('1110', $variante)
+            );
+        }
+    }
+
     public function test_tres_normativas_historicas_estan_habilitadas(): void
     {
         $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '12'));
