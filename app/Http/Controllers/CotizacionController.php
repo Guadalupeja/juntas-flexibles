@@ -33,13 +33,6 @@ class CotizacionController extends Controller
             'productos_seleccionados' => 'required|string',
         ]);
 
-        // Bloqueo HTTP para conexiones no autorizadas, en cualquier modelo.
-        if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de generar fichas.',
-            ]);
-        }
-
         $data = $request->all();
 
         // Convertir URLs de imágenes en rutas de archivos locales
@@ -79,12 +72,6 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
 
     $data['productos_seleccionados'] = $original;
 
-    // No permitir activar DIN mediante una solicitud HTTP manual.
-    if (preg_match('/^DIN 2501(?: |$)/', (string) $data['normativas_brida'])) {
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
-        ]);
-    }
 }
         $data['encabezados_tabla'] = explode(',', $data['encabezados_tabla']);
 
@@ -99,12 +86,26 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
                 'normativas_brida' => 'La normativa seleccionada no corresponde a este modelo.',
             ]);
         }
+        $pn = (string) ($data['din_pn'] ?? '');
+        if ($pn !== '' && (
+            (string) $data['modelo'] !== '1110'
+            || (string) $data['normativas_brida'] !== 'DIN 2501'
+            || !in_array($pn, ['PN10', 'PN16'], true)
+        )) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'din_pn' => 'La clase PN seleccionada no corresponde a este modelo.',
+            ]);
+        }
+
+        $normaCalculo = DimensionesBridaService::normativaParaCalculo(
+            (string) $data['modelo'], (string) $data['normativas_brida'], $pn
+        );
         $originalBarrenos = $data['productos_seleccionados'];
 
 $data['productos_seleccionados'] = DimensionesBridaService::aplicar(
     $data['productos_seleccionados'],
     (string) $data['modelo'],
-    (string) $data['normativas_brida']
+    $normaCalculo
 );
 
 $data['validacion_brida_pendiente'] =
@@ -174,6 +175,11 @@ $data['validacion_brida_pendiente'] =
             : $codigoMaterial1 . $codigoMaterial2;
 
         $normaCodigo = $this->codigoNormativaBrida((string) $data['normativas_brida']);
+        if ((string) $data['normativas_brida'] === 'DIN 2501'
+            && (string) $modelo === '1110'
+            && in_array((string) ($data['din_pn'] ?? ''), ['PN10', 'PN16'], true)) {
+            $normaCodigo .= (string) $data['din_pn'];
+        }
 
         return $modelo . '/' . $medidasCodigo . '/' . $materialCodigo . '/' . $normaCodigo;
     }
