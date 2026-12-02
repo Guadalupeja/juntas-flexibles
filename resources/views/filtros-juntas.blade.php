@@ -390,6 +390,15 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
           </select>
   
+          @if(!in_array((string) $modelo, ['1110', '2210'], true))
+            <p class="text-sm text-amber-900 my-2" role="note">
+              En este modelo, la normativa elegida se registra como referencia comercial.
+              Su tabla no contiene dimensiones de conexión de brida para recalcular;
+              las medidas originales se conservan. Confirmar compatibilidad y
+              presión admisible con el fabricante antes de fabricar o instalar.
+            </p>
+          @endif
+
           <!-- Material de las Bridas -->
           <label for="material_bridas">
             <h3 class="text-lg font-bold text-primaryBlue font-roboto my-2">Material de fabricación de las bridas:</h3>
