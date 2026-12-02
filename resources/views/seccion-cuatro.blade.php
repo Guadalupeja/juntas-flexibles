@@ -149,12 +149,16 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
                     </tbody>
                 </table>
             </div>
+            @if(!empty($validacion_brida_pendiente))
+                <p class="text-sm text-amber-800 mt-3">El número de barrenos se ajustó de acuerdo con la normativa de brida seleccionada.</p>
+            @endif
         </div>
     </div>
     
       
       <div class="generar-pdf mt-8 flex justify-end">
         <form method="post" action="{{ route('cotizacion.generada') }}">
+
           @csrf
           <input type="hidden" name="modelo" value="{{ $modelo }}">
           <input type="hidden" name="descripcion" value="{{ $descripcion }}">

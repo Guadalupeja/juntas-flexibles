@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Services\DimensionesBridaService;
 
 class FiltrosController extends Controller
 {
@@ -87,7 +88,64 @@ class FiltrosController extends Controller
     ]);
 // Convertimos los encabezados en un array
 $datos['encabezados_tabla'] = explode(',', $datos['encabezados_tabla']);
-$datos['resultado'] = explode(',', $datos['resultado']); // Convertir resultado a array
+$datos['resultado'] = explode(',', $datos['resultado']);
+
+// Recuperar dimensiones autenticas para los dos modelos catalogados.
+if (in_array((string) $datos['modelo'], ['1110', '2210'], true)) {
+    $entrada = $datos['resultado'];
+
+    // Primera etapa: elemento inicial + 12 dimensiones.
+    if (count($entrada) !== 13) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'resultado' => 'La seleccion dimensional tiene un formato invalido.',
+        ]);
+    }
+
+    $nps = trim((string) $entrada[1]);
+
+    $original = \App\Services\DimensionesOriginalesJuntaService::buscar(
+        (string) $datos['modelo'],
+        $nps
+    );
+
+    if ($original === null) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'resultado' => 'La medida seleccionada no existe en el catalogo original.',
+        ]);
+    }
+
+    $datos['resultado'] = array_merge([$entrada[0]], $original);
+
+    // DIN permanece bloqueado hasta terminar su validacion tecnica.
+    if (preg_match('/^DIN 2501(?: |$)/', (string) $datos['normativas_brida'])) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
+        ]);
+    }
+} // Convertir resultado a array
+if (!DimensionesBridaService::combinacionDisponible(
+    $datos['resultado'],
+    (string) $datos['modelo'],
+    (string) $datos['normativas_brida']
+)) {
+    throw \Illuminate\Validation\ValidationException::withMessages([
+        'normativas_brida' =>
+            'La normativa seleccionada no dispone de dimensiones de conexión validadas para esta medida. Selecciona una configuración compatible.',
+    ]);
+}
+$originalBarrenos = $datos['resultado'];
+
+$datos['resultado'] = DimensionesBridaService::aplicar(
+    $datos['resultado'],
+    (string) $datos['modelo'],
+    (string) $datos['normativas_brida']
+);
+
+$datos['validacion_brida_pendiente'] =
+    DimensionesBridaService::barrenosModificados(
+        $originalBarrenos,
+        $datos['resultado']
+    );
 
 
             // Función auxiliar para obtener rango de temperatura

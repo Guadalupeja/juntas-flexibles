@@ -246,6 +246,9 @@ body.ficha-extensa .footer img {
                             <li><strong>{{ $encabezado }}:</strong> {{ $productos_seleccionados[$key] ?? '' }}</li>
                         @endforeach
                     </ul>
+                    @if(!empty($validacion_brida_pendiente))
+                        <p style="font-size: 9px;">El número de barrenos se ajustó de acuerdo con la normativa de brida seleccionada.</p>
+                    @endif
                 </td>
                 <td width="50%">
                     <!-- Imagen 2D de la junta -->
@@ -263,6 +266,9 @@ body.ficha-extensa .footer img {
                 <li>{{ $materiales }}: <strong>{{ $temperatura_info2 }}</strong>; {{ $materiales2 }}: <strong>{{ $temperatura_info }}</strong></li>
             @endif
             <li>Presión Máxima de diseño, Vacío máximo de diseño y rango de movimientos acorde a Normativa seleccionada: <strong>{{ $normativas_brida }}</strong></li>
+            @if (in_array((string) $modelo, ['1110', '2210'], true) && preg_match('/^DIN 2501 PN(?:6|10|16|25)$/', (string) $normativas_brida))
+                <li>Nota DIN: Las dimensiones de conexión se convierten de milímetros a pulgadas (cuatro decimales). Las dimensiones originales del cuerpo de la junta permanecen sin cambios.</li>
+            @endif
         </ul>
     </div>
 

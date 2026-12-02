@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Services\DimensionesBridaService;
 use Barryvdh\DomPDF\Facade\Pdf; // Importar DomPDF
 
 class CotizacionController extends Controller
@@ -44,7 +45,68 @@ class CotizacionController extends Controller
 
         // Convertir otros datos dinámicos si son necesarios
         $data['productos_seleccionados'] = explode(',', $data['productos_seleccionados']);
+
+// Reconstruir desde la fuente original, no desde dimensiones ocultas.
+if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
+    $entrada = $data['productos_seleccionados'];
+
+    // PDF: exactamente 12 dimensiones, sin elemento inicial.
+    if (count($entrada) !== 12) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'productos_seleccionados' => 'La seleccion dimensional tiene un formato invalido.',
+        ]);
+    }
+
+    $nps = trim((string) $entrada[0]);
+
+    $original = \App\Services\DimensionesOriginalesJuntaService::buscar(
+        (string) $data['modelo'],
+        $nps
+    );
+
+    if ($original === null) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'productos_seleccionados' => 'La medida seleccionada no existe en el catalogo original.',
+        ]);
+    }
+
+    $data['productos_seleccionados'] = $original;
+
+    // No permitir activar DIN mediante una solicitud HTTP manual.
+    if (preg_match('/^DIN 2501(?: |$)/', (string) $data['normativas_brida'])) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
+        ]);
+    }
+}
         $data['encabezados_tabla'] = explode(',', $data['encabezados_tabla']);
+
+        // Recalcular en el servidor: nunca confiar únicamente en los campos ocultos del formulario.
+        // Validar compatibilidad antes de generar la ficha PDF.
+        if (!DimensionesBridaService::combinacionDisponible(
+            $data['productos_seleccionados'],
+            (string) $data['modelo'],
+            (string) $data['normativas_brida']
+        )) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'normativas_brida' =>
+                    'No es posible generar la ficha: la normativa no dispone de dimensiones de conexión validadas para la medida seleccionada.',
+            ]);
+        }
+        $originalBarrenos = $data['productos_seleccionados'];
+
+$data['productos_seleccionados'] = DimensionesBridaService::aplicar(
+    $data['productos_seleccionados'],
+    (string) $data['modelo'],
+    (string) $data['normativas_brida']
+);
+
+$data['validacion_brida_pendiente'] =
+    DimensionesBridaService::barrenosDiferentesEntreClases(
+        $data['productos_seleccionados'],
+        (string) $data['modelo'],
+        (string) $data['normativas_brida']
+    );
 
 
         // Incluir las imágenes en el array de datos

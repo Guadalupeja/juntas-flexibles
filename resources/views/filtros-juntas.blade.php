@@ -324,14 +324,89 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
           </label>
           <select name="normativas_brida" id="normativas_brida" class="w-full p-2 border border-gray-300 rounded-md mt-2 font-roboto text-primaryGray">
             <option value="seleccionar" selected>Seleccionar</option>
-            <option value="ASME 125/150 A">ASME 125/150 A</option>
-            <option value="ASME 250/300 A">ASME 250/300 A</option>
-            <option value="ASME B16.47">ASME B16.47</option>
-            <option value="ANSI B16.5 #150">ANSI B16.5 #150</option>
-            <option value="ANSI B16.5 #300">ANSI B16.5 #300</option>
-            <option value="SAE 3000">SAE 3000</option>
-            <option value="DIN 20504">DIN 20504</option>
-            <option value="DIN 2501">DIN 2501</option>
+                        @if(
+    !in_array((string) $modelo, ['1110', '2210'], true)
+    || \App\Services\DimensionesBridaService::combinacionDisponible(
+        explode(',', (string) $resultado),
+        (string) $modelo,
+        'ASME 125/150 A'
+    )
+)
+    <option value="ASME 125/150 A">ASME 125/150 A</option>
+@else
+    <option value="ASME 125/150 A" disabled>ASME 125/150 A (no disponible para esta medida)</option>
+@endif
+                        @if(
+    !in_array((string) $modelo, ['1110', '2210'], true)
+    || \App\Services\DimensionesBridaService::combinacionDisponible(
+        explode(',', (string) $resultado),
+        (string) $modelo,
+        'ASME 250/300 A'
+    )
+)
+    <option value="ASME 250/300 A">ASME 250/300 A</option>
+@else
+    <option value="ASME 250/300 A" disabled>ASME 250/300 A (no disponible para esta medida)</option>
+@endif
+                        @php
+                $partesBrida = explode(',', (string) $resultado);
+                $indiceBrida = count($partesBrida) === 13 ? 1 : 0;
+                $dnBrida = trim((string) ($partesBrida[$indiceBrida] ?? ''));
+
+                $permitirB1647 =
+                    in_array((string) $modelo, ['1110', '2210'], true)
+                    && in_array($dnBrida, [
+                        '26', '28', '30', '32', '34', '36',
+                        '38', '40', '42', '44', '48', '50',
+                        '54', '56', '60',
+                    ], true);
+            @endphp
+
+            @if($permitirB1647)
+              <option value="ASME B16.47 Serie A Clase 150">ASME B16.47 - Serie A - Clase 150</option>
+              <option value="ASME B16.47 Serie B Clase 150">ASME B16.47 - Serie B - Clase 150</option>
+            @else
+              <option value="ASME B16.47" disabled>ASME B16.47 (no disponible para esta medida)</option>
+            @endif
+            @if(
+    !in_array((string) $modelo, ['1110', '2210'], true)
+    || \App\Services\DimensionesBridaService::combinacionDisponible(
+        explode(',', (string) $resultado),
+        (string) $modelo,
+        'ANSI B16.5 #150'
+    )
+)
+    <option value="ANSI B16.5 #150">ANSI B16.5 #150</option>
+@else
+    <option value="ANSI B16.5 #150" disabled>ANSI B16.5 #150 (no disponible para esta medida)</option>
+@endif
+            @if(
+    !in_array((string) $modelo, ['1110', '2210'], true)
+    || \App\Services\DimensionesBridaService::combinacionDisponible(
+        explode(',', (string) $resultado),
+        (string) $modelo,
+        'ANSI B16.5 #300'
+    )
+)
+    <option value="ANSI B16.5 #300">ANSI B16.5 #300</option>
+@else
+    <option value="ANSI B16.5 #300" disabled>ANSI B16.5 #300 (no disponible para esta medida)</option>
+@endif
+                        @if(in_array((string) $modelo, ['1110', '2210'], true))
+              <option value="SAE 3000" disabled>SAE 3000 (pendiente de configuración)</option>
+            @else
+              <option value="SAE 3000">SAE 3000</option>
+            @endif
+                        @if(in_array((string) $modelo, ['1110', '2210'], true))
+              <option value="DIN 20504" disabled>DIN 20504 (pendiente de configuración)</option>
+            @else
+              <option value="DIN 20504">DIN 20504</option>
+            @endif
+                        @if(in_array((string) $modelo, ['1110', '2210'], true))
+              <option value="DIN 2501" disabled>DIN 2501 (pendiente de configuración)</option>
+            @else
+              <option value="DIN 2501">DIN 2501</option>
+            @endif
           </select>
   
           <!-- Material de las Bridas -->
