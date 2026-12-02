@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\DimensionesBridaService;
+use App\Services\SolicitudEspecialJuntaService;
 use Barryvdh\DomPDF\Facade\Pdf; // Importar DomPDF
 
 class CotizacionController extends Controller
@@ -33,10 +34,9 @@ class CotizacionController extends Controller
             'productos_seleccionados' => 'required|string',
         ]);
 
-        // Bloqueo HTTP para conexiones no autorizadas, en cualquier modelo.
-        if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
+        if (!SolicitudEspecialJuntaService::normativaPermitida((string) $request->input('normativas_brida'))) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de generar fichas.',
+                'normativas_brida' => 'La conexion solicitada no pertenece a las opciones del configurador.',
             ]);
         }
 
@@ -79,41 +79,49 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
 
     $data['productos_seleccionados'] = $original;
 
-    // No permitir activar DIN mediante una solicitud HTTP manual.
-    if (preg_match('/^DIN 2501(?: |$)/', (string) $data['normativas_brida'])) {
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
-        ]);
-    }
 }
         $data['encabezados_tabla'] = explode(',', $data['encabezados_tabla']);
 
-        // Recalcular en el servidor: nunca confiar únicamente en los campos ocultos del formulario.
-        // Validar compatibilidad antes de generar la ficha PDF.
-        if (!DimensionesBridaService::combinacionDisponible(
+        // El servidor reconstruye la fila original antes de decidir si se
+        // genera ficha normativa o solicitud de conexion especial.
+        $catalogada = DimensionesBridaService::combinacionDisponible(
             $data['productos_seleccionados'],
             (string) $data['modelo'],
             (string) $data['normativas_brida']
-        )) {
+        );
+        $solicitada = $request->boolean('fabricacion_especial');
+        $modeloConGeometria = in_array((string) $data['modelo'], ['1110', '2210'], true);
+
+        if (!$catalogada && $modeloConGeometria && !$solicitada) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'normativas_brida' =>
-                    'No es posible generar la ficha: la normativa no dispone de dimensiones de conexión validadas para la medida seleccionada.',
+                'fabricacion_especial' =>
+                    'La solicitud de fabricacion especial debe confirmarse antes de generar el PDF.',
             ]);
         }
-        $originalBarrenos = $data['productos_seleccionados'];
 
-$data['productos_seleccionados'] = DimensionesBridaService::aplicar(
-    $data['productos_seleccionados'],
-    (string) $data['modelo'],
-    (string) $data['normativas_brida']
-);
+        $data['fabricacion_especial'] = SolicitudEspecialJuntaService::esEspecial(
+            (string) $data['modelo'],
+            $data['productos_seleccionados'],
+            (string) $data['normativas_brida'],
+            $solicitada
+        );
 
-$data['validacion_brida_pendiente'] =
-    DimensionesBridaService::barrenosDiferentesEntreClases(
-        $data['productos_seleccionados'],
-        (string) $data['modelo'],
-        (string) $data['normativas_brida']
-    );
+        $data['productos_seleccionados'] = $data['fabricacion_especial']
+            ? SolicitudEspecialJuntaService::sinGeometriaNormativa(
+                $data['productos_seleccionados'], (string) $data['modelo']
+            )
+            : DimensionesBridaService::aplicar(
+                $data['productos_seleccionados'],
+                (string) $data['modelo'],
+                (string) $data['normativas_brida']
+            );
+
+        $data['validacion_brida_pendiente'] = !$data['fabricacion_especial']
+            && DimensionesBridaService::barrenosDiferentesEntreClases(
+                $data['productos_seleccionados'],
+                (string) $data['modelo'],
+                (string) $data['normativas_brida']
+            );
 
 
         // Incluir las imágenes en el array de datos
@@ -131,7 +139,9 @@ $data['validacion_brida_pendiente'] =
         // parte para que el nombre del archivo sea más específico.
         $numeroParteArchivo = str_replace('/', '-', $data['numero_parte']);
 
-        return $pdf->stream("FT-{$numeroParteArchivo}-" . date('Y') . '.pdf');
+        $prefijo = $data['fabricacion_especial'] ? 'SOL-ESPECIAL' : 'FT';
+
+        return $pdf->stream("{$prefijo}-{$numeroParteArchivo}-" . date('Y') . '.pdf');
     }
 
     /**
