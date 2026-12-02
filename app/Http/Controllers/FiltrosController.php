@@ -130,14 +130,15 @@ if (in_array((string) $datos['modelo'], ['1110', '2210'], true)) {
         ]);
     }
 } // Convertir resultado a array
-if (!DimensionesBridaService::combinacionDisponible(
-    $datos['resultado'],
+// Mantener cada medida original. Solo las normas historicas del modelo
+// se admiten; el servicio ajustara los cuatro campos de conexion
+// exclusivamente cuando la geometria este catalogada para ese NPS.
+if (!DimensionesBridaService::opcionOriginalPermitida(
     (string) $datos['modelo'],
     (string) $datos['normativas_brida']
 )) {
     throw \Illuminate\Validation\ValidationException::withMessages([
-        'normativas_brida' =>
-            'La normativa seleccionada no dispone de dimensiones de conexión validadas para esta medida. Selecciona una configuración compatible.',
+        'normativas_brida' => 'La normativa seleccionada no corresponde a este modelo.',
     ]);
 }
 $originalBarrenos = $datos['resultado'];
