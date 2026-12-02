@@ -13,6 +13,30 @@ class DimensionesBridaService
             || preg_match('/^DIN 2501(?:\s|$)/', $normativa) === 1;
     }
 
+    // Las normas originales pueden conservar la tabla del proveedor cuando
+    // no hay geometria aplicable. No equivale a certificar una conexion.
+    // SAE/DIN pendientes y designaciones inventadas no estan autorizadas.
+    public static function opcionOriginalPermitida(string $modelo, string $normativa): bool
+    {
+        $normativa = trim($normativa);
+        $base = [
+            'ASME 125/150 A',
+            'ASME 250/300 A',
+            'ANSI B16.5 #150',
+            'ANSI B16.5 #300',
+        ];
+
+        if (in_array($modelo, ['1110', '2210'], true)) {
+            return in_array($normativa, array_merge($base, [
+                'ASME B16.47 Serie A Clase 150',
+                'ASME B16.47 Serie B Clase 150',
+            ]), true);
+        }
+
+        return in_array($modelo, ['111C', '111E', '1120', '1130'], true)
+            && in_array($normativa, $base, true);
+    }
+
     // ASME B16.5 Clase 300.
     // Exterior, circulo de barrenos y diametro de barreno.
     // Todas las medidas se expresan en pulgadas.
