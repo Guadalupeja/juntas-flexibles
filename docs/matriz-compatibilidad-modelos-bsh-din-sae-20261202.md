@@ -48,3 +48,26 @@ El texto previo en `docs/fuentes-oficiales-normativas-juntas-2026.md` que alude 
 ## Estado
 
 Solo contraste documental. No certificación de fabricación; sin cambios al selector, controladores, tablas, tests ni PDFs.
+
+## Implementación local posterior (sin despliegue)
+
+Por instrucción del usuario, el selector conserva exactamente sus nueve
+opciones originales y las tres históricas `SAE 3000`, `DIN 20504`
+y `DIN 2501` están habilitadas.
+
+- `SAE 3000` y `DIN 20504`: nunca se inventan o sustituyen las
+  cuatro dimensiones; la tabla original de cada modelo permanece intacta.
+- `DIN 2501` sin PN: conserva íntegra la tabla original.
+- `DIN 2501` en **FJ-1110** con `PN10` o `PN16` seleccionado:
+  se utilizan exclusivamente las cuatro dimensiones de conexión
+  verificadas en el catálogo DIN, para las equivalencias NPS/DN
+  disponibles; las ocho columnas restantes no cambian.
+- Para los demás modelos, DIN conserva la tabla original y no se
+  permite inyectar una clase PN por HTTP.
+- El resumen de selección, el PDF y el número de parte identifican
+  explícitamente el PN utilizado cuando existe.
+
+Estas opciones son **referencias de configuración**; poder
+seleccionarlas no equivale a afirmar conformidad del producto con SAE,
+DIN o EN ni a autorizar fabricación. Las pruebas automatizadas nuevas
+deben ejecutarse en local. No se modificó producción ni `main`.
