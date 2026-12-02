@@ -72,7 +72,7 @@ class EstadoNormativasSelectorTest extends TestCase
         }
     }
 
-    public function test_normativas_pendientes_siguen_deshabilitadas(): void
+    public function test_tres_normativas_historicas_estan_habilitadas(): void
     {
         $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '12'));
         $respuesta->assertOk();
@@ -80,7 +80,7 @@ class EstadoNormativasSelectorTest extends TestCase
 
         foreach (['SAE 3000', 'DIN 20504', 'DIN 2501'] as $norma) {
             $this->assertMatchesRegularExpression(
-                '/<option value="' . preg_quote($norma, '/') . '" disabled>/',
+                '/<option value="' . preg_quote($norma, '/') . '">/',
                 $html
             );
         }
@@ -106,11 +106,11 @@ class EstadoNormativasSelectorTest extends TestCase
         }
     }
 
-    public function test_normativas_pendientes_siguen_bloqueadas_por_http(): void
+    public function test_variantes_din_no_presentes_en_selector_siguen_bloqueadas_por_http(): void
     {
         foreach (['1110', '2210'] as $modelo) {
             $fila = DimensionesOriginalesJuntaService::buscar($modelo, '12');
-            foreach (['SAE 3000', 'DIN 20504', 'DIN 2501', 'DIN 2501 PN6', 'DIN 2501 PN10', 'DIN 2501 PN16', 'DIN 2501 PN25'] as $norma) {
+            foreach (['DIN 2501 PN6', 'DIN 2501 PN10', 'DIN 2501 PN16', 'DIN 2501 PN25'] as $norma) {
                 $datos = $this->datos($modelo, '12') + [
                     'materiales' => 'Nitrilo NBR',
                     'materiales2' => 'Nitrilo NBR',
