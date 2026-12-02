@@ -21,6 +21,7 @@ class DimensionesBridaService
         $base = [
             'ASME 125/150 A',
             'ASME 250/300 A',
+            'ASME B16.47',
             'ANSI B16.5 #150',
             'ANSI B16.5 #300',
             'SAE 3000',
@@ -29,10 +30,9 @@ class DimensionesBridaService
         ];
 
         if (in_array($modelo, ['1110', '2210'], true)) {
-            return in_array($normativa, array_merge($base, [
-                'ASME B16.47 Serie A Clase 150',
-                'ASME B16.47 Serie B Clase 150',
-            ]), true);
+            // La opcion historica ASME B16.47 no define serie ni clase.
+            // Conservar las dimensiones originales, sin elegir A/B por defecto.
+            return in_array($normativa, $base, true);
         }
 
         return in_array($modelo, ['111C', '111E', '1120', '1130'], true)
