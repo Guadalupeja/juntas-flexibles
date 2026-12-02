@@ -46,7 +46,7 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
     {
       "@type": "PropertyValue",
       "name": "Normativas",
-      "value": "ASME 125/150 A, ASME 250/300 A, ASME B16.47, ANSI B16.5 #150, ANSI B16.5 #300, SAE 3000, DIN 20504, DIN 2501"
+      "value": "ASME 125/150 A, ASME 250/300 A, ASME B16.47 Serie A Clase 150, ASME B16.47 Serie B Clase 150, ANSI B16.5 #150, ANSI B16.5 #300"
     },
     {
       "@type": "PropertyValue",
@@ -392,21 +392,11 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 @else
     <option value="ANSI B16.5 #300" disabled>ANSI B16.5 #300 (no disponible para esta medida)</option>
 @endif
-                        @if(in_array((string) $modelo, ['1110', '2210'], true))
-              <option value="SAE 3000" disabled>SAE 3000 (pendiente de configuración)</option>
-            @else
-              <option value="SAE 3000">SAE 3000</option>
-            @endif
-                        @if(in_array((string) $modelo, ['1110', '2210'], true))
-              <option value="DIN 20504" disabled>DIN 20504 (pendiente de configuración)</option>
-            @else
-              <option value="DIN 20504">DIN 20504</option>
-            @endif
-                        @if(in_array((string) $modelo, ['1110', '2210'], true))
-              <option value="DIN 2501" disabled>DIN 2501 (pendiente de configuración)</option>
-            @else
-              <option value="DIN 2501">DIN 2501</option>
-            @endif
+            {{-- Conexion SAE 3000 y DIN 20504: sin tabla dimensional validada. --}}
+            <option value="SAE 3000" disabled>SAE 3000 (pendiente de validacion tecnica)</option>
+            <option value="DIN 20504" disabled>DIN 20504 (pendiente de validacion tecnica)</option>
+            {{-- DIN 2501 existe para ensayos internos, no para generar fichas publicas. --}}
+            <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
           </select>
   
           <!-- Material de las Bridas -->
