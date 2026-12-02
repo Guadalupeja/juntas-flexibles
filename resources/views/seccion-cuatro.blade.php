@@ -59,7 +59,9 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
         </div>
         <div class="md:col-span-3 font-roboto text-primaryGray text-[15px]">
           <p class="text-justify mx-4">
-            {{ $descripcion }}
+            {{ (string) $modelo === '1110' && in_array($tipos_arco, ['Relleno', 'Fluido'], true)
+                ? preg_replace('/(Modelo 1110 arco )estándar/iu', '$1' . mb_strtolower($tipos_arco, 'UTF-8'), $descripcion, 1)
+                : $descripcion }}
           </p>
         </div>
       </div>
@@ -156,9 +158,7 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
                     </tbody>
                 </table>
             </div>
-            @if(!empty($validacion_brida_pendiente))
-                <p class="text-sm text-amber-800 mt-3">El número de barrenos se ajustó de acuerdo con la normativa de brida seleccionada.</p>
-            @endif
+
         </div>
     </div>
     
