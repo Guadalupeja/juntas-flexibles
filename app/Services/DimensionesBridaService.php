@@ -366,7 +366,8 @@ class DimensionesBridaService
         }
 
         if (!in_array($modelo, ['1110', '2210'], true)) {
-            return true;
+            // No reutilizar geometria B16.47 en modelos sin catalogo.
+            return !str_starts_with($normativa, 'ASME B16.47');
         }
 
         if (preg_match(
