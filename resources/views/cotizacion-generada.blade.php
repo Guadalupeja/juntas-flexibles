@@ -199,7 +199,9 @@ body.ficha-extensa .footer img {
                     <!-- Imagen 3D de la junta -->
                     <img src="{{ $imagen_destacada }}" alt="Imagen Destacada" class="imagen-destacada">                </td>
                 <td width="75%">
-                    <p>{{ $descripcion }}</p>
+                    <p>{{ (string) $modelo === '1110' && in_array($tipos_arco, ['Relleno', 'Fluido'], true)
+                ? preg_replace('/(Modelo 1110 arco )estándar/iu', '$1' . mb_strtolower($tipos_arco, 'UTF-8'), $descripcion, 1)
+                : $descripcion }}</p>
                 </td>
             </tr>
         </table>
@@ -246,9 +248,7 @@ body.ficha-extensa .footer img {
                             <li><strong>{{ $encabezado }}:</strong> {{ $productos_seleccionados[$key] ?? '' }}</li>
                         @endforeach
                     </ul>
-                    @if(!empty($validacion_brida_pendiente))
-                        <p style="font-size: 9px;">El número de barrenos se ajustó de acuerdo con la normativa de brida seleccionada.</p>
-                    @endif
+
                 </td>
                 <td width="50%">
                     <!-- Imagen 2D de la junta -->
