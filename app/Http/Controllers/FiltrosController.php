@@ -68,13 +68,6 @@ class FiltrosController extends Controller
 
     ]);
 
-    // El selector HTML no reemplaza la validacion del servidor.
-    if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de continuar.',
-        ]);
-    }
-
     // Obtener todos los datos necesarios
     $datos = $request->only([
         'modelo',
@@ -88,6 +81,7 @@ class FiltrosController extends Controller
         'refuerzo',
         'tipos_arco',
         'normativas_brida',
+        'din_pn',
         'material_bridas',
         'tipo_brida',
         'resultado',
@@ -123,12 +117,6 @@ if (in_array((string) $datos['modelo'], ['1110', '2210'], true)) {
 
     $datos['resultado'] = array_merge([$entrada[0]], $original);
 
-    // DIN permanece bloqueado hasta terminar su validacion tecnica.
-    if (preg_match('/^DIN 2501(?: |$)/', (string) $datos['normativas_brida'])) {
-        throw \Illuminate\Validation\ValidationException::withMessages([
-            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
-        ]);
-    }
 } // Convertir resultado a array
 // Mantener cada medida original. Solo las normas historicas del modelo
 // se admiten; el servicio ajustara los cuatro campos de conexion
@@ -141,12 +129,27 @@ if (!DimensionesBridaService::opcionOriginalPermitida(
         'normativas_brida' => 'La normativa seleccionada no corresponde a este modelo.',
     ]);
 }
+// El PN solo puede identificar una conexion DIN 2501 del modelo 1110.
+// No permite introducir clases arbitrarias por una peticion HTTP.
+$pn = (string) ($datos['din_pn'] ?? '');
+if ($pn !== '' && (
+    (string) $datos['modelo'] !== '1110'
+    || (string) $datos['normativas_brida'] !== 'DIN 2501'
+    || !in_array($pn, ['PN10', 'PN16'], true)
+)) {
+    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+        'din_pn' => 'La clase PN seleccionada no corresponde a este modelo.',
+    ]);
+}
+$normaCalculo = DimensionesBridaService::normativaParaCalculo(
+    (string) $datos['modelo'], (string) $datos['normativas_brida'], $pn
+);
 $originalBarrenos = $datos['resultado'];
 
 $datos['resultado'] = DimensionesBridaService::aplicar(
     $datos['resultado'],
     (string) $datos['modelo'],
-    (string) $datos['normativas_brida']
+    $normaCalculo
 );
 
 $datos['validacion_brida_pendiente'] =
