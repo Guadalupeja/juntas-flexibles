@@ -210,7 +210,7 @@ Fabricación Express Juntas Bridadas. Todos los materiales y normas')
                     <source 
                         type="image/webp" 
                         srcset="
-                            {{ asset('img/procesadas/FJ4-Movimiento-Angular-small.webp') }} 480w,
+                            {{ asset('img/procesadas/FJ4-Movimiento-Angular-small.webp') }}?v=20261202-fix 480w,
                             {{ asset('img/procesadas/FJ4-Movimiento-Angular-medium.webp') }} 800w,
                             {{ asset('img/procesadas/FJ4-Movimiento-Angular-large.webp') }} 1200w"
                         sizes="(max-width: 480px) 120px, (max-width: 800px) 120px, 120px">
