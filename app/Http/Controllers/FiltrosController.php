@@ -13,7 +13,7 @@ class FiltrosController extends Controller
         // Validar los datos recibidos
         $request->validate([
             'resultado' => 'required',
-            'modelo' => 'required',
+            'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
             'descripcion' => 'required',
             'imagen_2d' => 'required',
             'imagen_diagrama' => 'required',
@@ -50,7 +50,7 @@ class FiltrosController extends Controller
 {
     // Validar datos enviados desde filtros-juntas
     $request->validate([
-        'modelo' => 'required',
+        'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
         'descripcion' => 'required',
         'imagen_2d' => 'required',
         'imagen_diagrama' => 'required',
