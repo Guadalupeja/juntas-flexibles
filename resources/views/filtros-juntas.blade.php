@@ -436,6 +436,18 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             @endforeach
           </select>
   
+          @if(in_array((string) $modelo, ['1110', '2210'], true))
+            <p class="text-sm text-gray-700 my-2" role="note">
+              ANSI/ASME B16.5 cubre NPS 1/2 a 24; ASME B16.47 cubre
+              NPS 26 a 60. Las opciones ASME 125/150 A y 250/300 A
+              son designaciones comerciales de perforacion, no normas
+              ASME independientes. La disponibilidad de dimensiones no
+              certifica la presion admisible del cuerpo de la junta.
+              SAE 3000 pertenece a conexiones hidraulicas Code 61 y
+              DIN 20504 requiere identificar su referencia tecnica.
+            </p>
+          @endif
+
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm text-amber-900 my-2" role="note">
               En este modelo, la normativa elegida se registra como referencia comercial.
