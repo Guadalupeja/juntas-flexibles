@@ -31,6 +31,15 @@ final class DimensionesOriginalesJuntaService
         return $datos;
     }
 
+    public static function medidas(string $modelo): array
+    {
+        if (!in_array($modelo, ['1110', '2210'], true)) {
+            return [];
+        }
+
+        return array_keys(self::catalogo()[$modelo] ?? []);
+    }
+
     public static function buscar(string $modelo, string $nps): ?array
     {
         if (!in_array($modelo, ['1110', '2210'], true)) {
