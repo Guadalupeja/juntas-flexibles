@@ -265,7 +265,10 @@ body.ficha-extensa .footer img {
             @else
                 <li>{{ $materiales }}: <strong>{{ $temperatura_info2 }}</strong>; {{ $materiales2 }}: <strong>{{ $temperatura_info }}</strong></li>
             @endif
-            <li>Presión Máxima de diseño, Vacío máximo de diseño y rango de movimientos acorde a Normativa seleccionada: <strong>{{ $normativas_brida }}</strong></li>
+            <li>Normativa de brida seleccionada: <strong>{{ $normativas_brida }}</strong></li>
+            @if (!in_array((string) $modelo, ['1110', '2210'], true))
+                <li>Referencia comercial. Este modelo no dispone de geometria de conexion de brida validada en el configurador; las dimensiones originales no se recalculan. Confirmar conexion y presion admisible con el fabricante.</li>
+            @endif
             @if (in_array((string) $modelo, ['1110', '2210'], true) && preg_match('/^DIN 2501 PN(?:6|10|16|25)$/', (string) $normativas_brida))
                 <li>Nota DIN: Las dimensiones de conexión se convierten de milímetros a pulgadas (cuatro decimales). Las dimensiones originales del cuerpo de la junta permanecen sin cambios.</li>
             @endif
