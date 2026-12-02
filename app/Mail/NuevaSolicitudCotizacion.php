@@ -18,9 +18,7 @@ class NuevaSolicitudCotizacion extends Mailable
     public function build()
     {
         $mail = $this
-            ->subject(($this->quoteRequest->fabricacion_especial
-                ? 'Fabricación especial — Junta '
-                : 'Nueva solicitud de cotización — Junta ') . $this->quoteRequest->modelo)
+            ->subject("Nueva solicitud de cotización — Junta {$this->quoteRequest->modelo}")
             ->view('emails.nueva-solicitud-cotizacion', [
                 'quoteRequest' => $this->quoteRequest,
             ]);
