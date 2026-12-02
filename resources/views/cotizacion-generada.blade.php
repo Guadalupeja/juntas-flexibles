@@ -154,6 +154,50 @@ body.ficha-extensa .footer {
 body.ficha-extensa .footer img {
     width: 85px;
 }
+/* Reductores conicos 111C/111E: compactar elementos graficos,
+   sin reducir ni suprimir dimensiones y sin partir el pie. */
+body.ficha-conica .seccion_2 p {
+    font-size: 11.5px;
+    line-height: 13px;
+    margin: 2px 0;
+}
+body.ficha-conica .imagen-destacada {
+    max-width: 115px;
+}
+body.ficha-conica .seccion_3 .galeriaPDF > div {
+    padding-top: 2px;
+}
+body.ficha-conica .seccion_3 h3 {
+    margin: 0 0 5px;
+}
+body.ficha-conica .seccion_3 img {
+    width: 68px;
+}
+body.ficha-conica .seccion_3 .diagrama-pdf {
+    width: 255px;
+}
+body.ficha-conica .seccion_3 li {
+    font-size: 11.5px;
+    line-height: 13px;
+}
+body.ficha-conica .seccion_4 h3 {
+    margin: 3px 0 5px;
+}
+body.ficha-conica .seccion_4 img {
+    width: 195px;
+}
+body.ficha-conica .seccion_4 li,
+body.ficha-conica .rangos li {
+    font-size: 11.5px;
+    line-height: 14px;
+}
+body.ficha-conica .footer {
+    font-size: 10.5px;
+    line-height: 13px;
+}
+body.ficha-conica .footer img {
+    width: 80px;
+}
 .footer {
     page-break-inside: avoid;
 }
@@ -163,7 +207,7 @@ body.ficha-extensa .footer img {
         }
 </style>
 </head>
-<body class="{{ count($encabezados_tabla) > 8 ? 'ficha-extensa' : '' }}">
+<body class="{{ count($encabezados_tabla) > 8 ? 'ficha-extensa' : '' }} {{ in_array((string) $modelo, ['111C', '111E'], true) ? 'ficha-conica' : '' }}">
     <header>
         <div class="encabezado">
             <table width="100%">
