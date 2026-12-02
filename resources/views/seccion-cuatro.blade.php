@@ -98,7 +98,7 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
           <h3 class="text-sm font-light">Tipo de brida: <strong class="font-bold">{{ $tipo_brida }}</strong></h3>
           <h3 class="text-sm font-light">
             Normativa de brida seleccionada:
-            <strong class="font-bold">{{ $normativas_brida }}</strong>
+            <strong class="font-bold">{{ $normativas_brida }}@if(!empty($din_pn) && (string) $modelo === '1110' && $normativas_brida === 'DIN 2501') {{ $din_pn }}@endif</strong>
           </h3>
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm font-light">
@@ -174,6 +174,7 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
           <input type="hidden" name="refuerzo" value="{{ $refuerzo }}">
           <input type="hidden" name="tipos_arco" value="{{ $tipos_arco }}">
           <input type="hidden" name="normativas_brida" value="{{ $normativas_brida }}">
+          <input type="hidden" name="din_pn" value="{{ $din_pn ?? '' }}">
           <input type="hidden" name="material_bridas" value="{{ $material_bridas }}">
           <input type="hidden" name="tipo_brida" value="{{ $tipo_brida }}">
           <input type="hidden" name="temperatura_info" value="{{ $temperatura_info }}">
