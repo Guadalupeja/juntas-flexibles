@@ -38,20 +38,23 @@ class NormativasPendientesSeguridadTest extends TestCase
         ];
     }
 
-    public function test_no_permite_normativas_pendientes_en_ningun_modelo_por_http(): void
+    public function test_normas_historicas_pasan_sin_conversión_y_variantes_directas_se_rechazan(): void
     {
         foreach (['1110', '2210', '111C'] as $modelo) {
-            foreach (['SAE 3000', 'DIN 20504', 'DIN 2501', 'DIN 2501 PN16'] as $norma) {
+            foreach (['SAE 3000', 'DIN 20504', 'DIN 2501'] as $norma) {
                 $datos = $this->datos($modelo, $norma);
-
-                $this->postJson('/seccion-cuatro', $datos)
-                    ->assertStatus(422)
-                    ->assertJsonValidationErrors(['normativas_brida']);
-
-                $this->postJson('/cotizacion-generada', $datos)
-                    ->assertStatus(422)
-                    ->assertJsonValidationErrors(['normativas_brida']);
+                $respuesta = $this->post('/seccion-cuatro', $datos);
+                $respuesta->assertOk();
+                $respuesta->assertViewHas('resultado', explode(',', $datos['resultado']));
             }
+
+            $datos = $this->datos($modelo, 'DIN 2501 PN16');
+            $this->postJson('/seccion-cuatro', $datos)
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['normativas_brida']);
+            $this->postJson('/cotizacion-generada', $datos)
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['normativas_brida']);
         }
     }
 
