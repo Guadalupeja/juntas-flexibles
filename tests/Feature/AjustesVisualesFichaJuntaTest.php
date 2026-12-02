@@ -78,6 +78,10 @@ class AjustesVisualesFichaJuntaTest extends TestCase
             $html = view('cotizacion-generada', $datos)->render();
 
             $this->assertStringContainsString('ficha-conica', $html);
+            $this->assertStringContainsString('body.ficha-conica .seccion_3 td {', $html);
+            $this->assertStringContainsString('body.ficha-conica .seccion_4 td {', $html);
+            $this->assertStringContainsString('padding-top: 18px;', $html);
+            $this->assertStringNotContainsString('padding-top: 2px;', $html);
             $this->assertStringContainsString('ø MAYOR in:', $html);
             $this->assertStringContainsString('ø MENOR in:', $html);
             $this->assertStringContainsString('ø LARGO in:', $html);
