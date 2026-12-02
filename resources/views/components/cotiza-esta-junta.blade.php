@@ -13,6 +13,7 @@
     'refuerzo' => null,
     'tiposArco' => null,
     'normativasBrida' => null,
+    'fabricacionEspecial' => false,
     'materialBridas' => null,
     'tipoBrida' => null,
     'temperaturaInfo' => null,
@@ -29,6 +30,7 @@
     refuerzo: @js($refuerzo),
     tipos_arco: @js($tiposArco),
     normativas_brida: @js($normativasBrida),
+    fabricacion_especial: @js((bool) $fabricacionEspecial),
     material_bridas: @js($materialBridas),
     tipo_brida: @js($tipoBrida),
     temperatura_info: @js($temperaturaInfo),
@@ -41,14 +43,16 @@
   <template x-if="!open && !sent">
     <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
       <p class="text-sm text-primaryGray text-center sm:text-left">
-        ¿Ya sabes qué junta necesitas? Solicita que un asesor te cotice esta configuración directamente.
+        {{ $fabricacionEspecial
+            ? 'Solicita una cotización de fabricación especial: BSH confirmará las dimensiones de conexión y su factibilidad.'
+            : '¿Ya sabes qué junta necesitas? Solicita que un asesor te cotice esta configuración directamente.' }}
       </p>
       <button
         type="button"
         @click="open = true"
         class="whitespace-nowrap bg-primaryBlue text-white rounded-full py-3 px-8 font-semibold hover:bg-blue-900 transition-colors cursor-pointer"
       >
-        COTIZA ESTA JUNTA
+        {{ $fabricacionEspecial ? 'COTIZAR FABRICACIÓN ESPECIAL' : 'COTIZA ESTA JUNTA' }}
       </button>
     </div>
   </template>
