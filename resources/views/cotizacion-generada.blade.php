@@ -164,8 +164,13 @@ body.ficha-conica .seccion_2 p {
 body.ficha-conica .imagen-destacada {
     max-width: 115px;
 }
+/* La galeria empieza debajo del titulo; evitar superponer imagenes.
+   Alinear ambos encabezados desde el borde superior de la fila. */
+body.ficha-conica .seccion_3 td {
+    vertical-align: top;
+}
 body.ficha-conica .seccion_3 .galeriaPDF > div {
-    padding-top: 2px;
+    padding-top: 18px;
 }
 body.ficha-conica .seccion_3 h3 {
     margin: 0 0 5px;
@@ -179,6 +184,11 @@ body.ficha-conica .seccion_3 .diagrama-pdf {
 body.ficha-conica .seccion_3 li {
     font-size: 11.5px;
     line-height: 13px;
+}
+/* Mantener el listado alineado con la parte superior del diagrama,
+   en lugar de centrarlo verticalmente y dejar un hueco grande. */
+body.ficha-conica .seccion_4 td {
+    vertical-align: top;
 }
 body.ficha-conica .seccion_4 h3 {
     margin: 3px 0 5px;
