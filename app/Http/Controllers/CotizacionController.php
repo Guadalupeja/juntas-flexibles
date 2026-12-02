@@ -33,6 +33,13 @@ class CotizacionController extends Controller
             'productos_seleccionados' => 'required|string',
         ]);
 
+        // Bloqueo HTTP para conexiones no autorizadas, en cualquier modelo.
+        if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de generar fichas.',
+            ]);
+        }
+
         $data = $request->all();
 
         // Convertir URLs de imágenes en rutas de archivos locales
