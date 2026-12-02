@@ -265,7 +265,7 @@ body.ficha-extensa .footer img {
             @else
                 <li>{{ $materiales }}: <strong>{{ $temperatura_info2 }}</strong>; {{ $materiales2 }}: <strong>{{ $temperatura_info }}</strong></li>
             @endif
-            <li>Normativa de brida seleccionada: <strong>{{ $normativas_brida }}</strong></li>
+            <li>Normativa de brida seleccionada: <strong>{{ $normativas_brida }}@if(!empty($din_pn) && $normativas_brida === 'DIN 2501' && (string) $modelo === '1110') {{ $din_pn }}@endif</strong></li>
             @if (!in_array((string) $modelo, ['1110', '2210'], true))
                 <li>Referencia comercial. Este modelo no dispone de geometria de conexion de brida validada en el configurador; las dimensiones originales no se recalculan. Confirmar conexion y presion admisible con el fabricante.</li>
             @endif
