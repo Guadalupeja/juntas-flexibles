@@ -13,9 +13,8 @@ class DimensionesBridaService
             || preg_match('/^DIN 2501(?:\s|$)/', $normativa) === 1;
     }
 
-    // Las normas originales pueden conservar la tabla del proveedor cuando
-    // no hay geometria aplicable. No equivale a certificar una conexion.
-    // SAE/DIN pendientes y designaciones inventadas no estan autorizadas.
+    // Las opciones historicas pueden conservar la fila original cuando
+    // no existe geometria compatible verificada. No certifica cumplimiento.
     public static function opcionOriginalPermitida(string $modelo, string $normativa): bool
     {
         $normativa = trim($normativa);
@@ -24,6 +23,9 @@ class DimensionesBridaService
             'ASME 250/300 A',
             'ANSI B16.5 #150',
             'ANSI B16.5 #300',
+            'SAE 3000',
+            'DIN 20504',
+            'DIN 2501',
         ];
 
         if (in_array($modelo, ['1110', '2210'], true)) {
@@ -35,6 +37,20 @@ class DimensionesBridaService
 
         return in_array($modelo, ['111C', '111E', '1120', '1130'], true)
             && in_array($normativa, $base, true);
+    }
+
+    // Una norma elegida en el selector no implica que exista conversion.
+    // Solo FJ-1110 tiene PN10 y PN16 expresamente indicados por BSH
+    // como conexiones disponibles sobre pedido; nunca asumir un PN.
+    public static function normativaParaCalculo(string $modelo, string $normativa, ?string $pn): string
+    {
+        if ($normativa !== 'DIN 2501' || $modelo !== '1110') {
+            return $normativa;
+        }
+
+        return in_array($pn, ['PN10', 'PN16'], true)
+            ? 'DIN 2501 ' . $pn
+            : $normativa;
     }
 
     // ASME B16.5 Clase 300.
