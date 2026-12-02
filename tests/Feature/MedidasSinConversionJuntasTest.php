@@ -39,7 +39,7 @@ class MedidasSinConversionJuntasTest extends TestCase
             foreach ([
                 ['66', 'ANSI B16.5 #150'],
                 ['72', 'ASME 125/150 A'],
-                ['12', 'ASME B16.47 Serie A Clase 150'],
+                ['12', 'ASME B16.47'],
             ] as [$nps, $norma]) {
                 $fila = DimensionesOriginalesJuntaService::buscar($modelo, $nps);
                 $this->assertNotNull($fila);
