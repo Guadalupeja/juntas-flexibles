@@ -64,4 +64,26 @@ class AjustesVisualesFichaJuntaTest extends TestCase
             }
         }
     }
+    public function test_pdf_de_reductores_conicos_usa_estilo_compacto_sin_alterar_dimensiones(): void
+    {
+        foreach (['111C', '111E'] as $modelo) {
+            $datos = $this->datos('Estándar');
+            $datos['modelo'] = $modelo;
+            $datos['descripcion'] = 'Junta cónica de prueba';
+            $datos['productos_seleccionados'] = ['16', '10', '10'];
+            $datos['encabezados_tabla'] = ['ø MAYOR in', 'ø MENOR in', 'ø LARGO in'];
+            $datos['normativas_brida'] = 'DIN 20504';
+            $datos['numero_parte'] = $modelo . '/16X10X10/NE/DIN20504';
+
+            $html = view('cotizacion-generada', $datos)->render();
+
+            $this->assertStringContainsString('ficha-conica', $html);
+            $this->assertStringContainsString('ø MAYOR in:', $html);
+            $this->assertStringContainsString('ø MENOR in:', $html);
+            $this->assertStringContainsString('ø LARGO in:', $html);
+            $this->assertStringContainsString('DIN 20504', $html);
+            $this->assertStringContainsString($datos['numero_parte'], $html);
+        }
+    }
+
 }
