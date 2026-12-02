@@ -107,4 +107,31 @@ class EstadoNormativasSelectorTest extends TestCase
         $respuesta->assertSee('designaciones comerciales de perforacion');
         $respuesta->assertSee('DIN 20504 requiere identificar');
     }
+
+    public function test_limites_b165_y_b1647_respetan_alcance_publicado(): void
+    {
+        foreach (['1110', '2210'] as $modelo) {
+            foreach (['ANSI B16.5 #150', 'ANSI B16.5 #300'] as $norma) {
+                $this->assertTrue(\App\Services\DimensionesBridaService::combinacionDisponible(
+                    DimensionesOriginalesJuntaService::buscar($modelo, '24'), $modelo, $norma
+                ));
+                $this->assertFalse(\App\Services\DimensionesBridaService::combinacionDisponible(
+                    DimensionesOriginalesJuntaService::buscar($modelo, '26'), $modelo, $norma
+                ));
+            }
+            foreach (['A', 'B'] as $serie) {
+                $norma = 'ASME B16.47 Serie ' . $serie . ' Clase 150';
+                foreach (['24', '62', '66', '72'] as $nps) {
+                    $this->assertFalse(\App\Services\DimensionesBridaService::combinacionDisponible(
+                        DimensionesOriginalesJuntaService::buscar($modelo, $nps), $modelo, $norma
+                    ));
+                }
+                foreach (['26', '60'] as $nps) {
+                    $this->assertTrue(\App\Services\DimensionesBridaService::combinacionDisponible(
+                        DimensionesOriginalesJuntaService::buscar($modelo, $nps), $modelo, $norma
+                    ));
+                }
+            }
+        }
+    }
 }
