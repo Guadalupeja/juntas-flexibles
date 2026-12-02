@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Mail\NuevaSolicitudCotizacion;
 use App\Models\QuoteRequest;
+use App\Services\DimensionesBridaService;
+use App\Services\DimensionesOriginalesJuntaService;
+use App\Services\SolicitudEspecialJuntaService;
 use App\Services\HubspotLeadService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -20,12 +23,13 @@ class QuoteRequestController extends Controller
     {
         $datos = $request->validate([
             // Configuración de la junta, ya elegida en pasos anteriores del flujo.
-            'modelo' => 'required|string|max:50',
+            'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
             'materiales' => 'nullable|string|max:100',
             'materiales2' => 'nullable|string|max:100',
             'refuerzo' => 'nullable|string|max:150',
             'tipos_arco' => 'nullable|string|max:100',
-            'normativas_brida' => 'nullable|string|max:100',
+            'normativas_brida' => 'required|string|max:100',
+            'fabricacion_especial' => 'nullable|boolean',
             'material_bridas' => 'nullable|string|max:100',
             'tipo_brida' => 'nullable|string|max:100',
             'temperatura_info' => 'nullable|string|max:100',
@@ -45,6 +49,52 @@ class QuoteRequestController extends Controller
             'correo' => 'required|email|max:150',
             'whatsapp' => 'required|string|max:30',
         ]);
+
+        $modelo = (string) $datos['modelo'];
+        $normativa = (string) $datos['normativas_brida'];
+        if (!SolicitudEspecialJuntaService::normativaPermitida($normativa)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'normativas_brida' => 'La conexion solicitada no esta entre las opciones originales.',
+            ]);
+        }
+
+        $especialSolicitada = $request->boolean('fabricacion_especial');
+        $tieneCatalogoDeBrida = in_array($modelo, ['1110', '2210'], true);
+        $dimensiones = explode(',', (string) ($datos['resultado'] ?? ''));
+
+        if ($tieneCatalogoDeBrida) {
+            $nps = trim((string) ($dimensiones[0] ?? ''));
+            $original = DimensionesOriginalesJuntaService::buscar($modelo, $nps);
+            if ($original === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'resultado' => 'La medida solicitada no existe en el catalogo del fabricante.',
+                ]);
+            }
+            $dimensiones = $original;
+        }
+
+        $catalogada = DimensionesBridaService::combinacionDisponible(
+            $dimensiones, $modelo, $normativa
+        );
+
+        if (!$especialSolicitada
+            && (($tieneCatalogoDeBrida && !$catalogada)
+                || DimensionesBridaService::normativaPendiente($normativa))) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'normativas_brida' => 'Debes confirmar la solicitud de fabricacion especial.',
+            ]);
+        }
+
+        $datos['fabricacion_especial'] = SolicitudEspecialJuntaService::esEspecial(
+            $modelo, $dimensiones, $normativa, $especialSolicitada
+        );
+
+        if ($tieneCatalogoDeBrida) {
+            $datos['resultado'] = implode(',', $datos['fabricacion_especial']
+                ? SolicitudEspecialJuntaService::sinGeometriaNormativa($dimensiones, $modelo)
+                : DimensionesBridaService::aplicar($dimensiones, $modelo, $normativa)
+            );
+        }
 
         $quoteRequest = QuoteRequest::create($datos);
 
