@@ -20,7 +20,12 @@ class CoberturaNormativasAsmeTest extends TestCase
                 foreach (['ASME 125/150 A', 'ASME 250/300 A'] as $norma) {
                     $ficha = BridasAsmeSerieACatalogo::buscar($norma, (string) $nps);
                     $disponible = DimensionesBridaService::combinacionDisponible($original, $modelo, $norma);
-                    $this->assertSame($ficha !== null, $disponible, "$modelo / $nps / $norma");
+                    $esNuevoPatron = is_numeric((string) $nps) && (float) $nps > 36;
+                    $this->assertSame(
+                        $ficha !== null && !$esNuevoPatron,
+                        $disponible,
+                        "$modelo / $nps / $norma"
+                    );
 
                     if ($disponible) {
                         $ajustado = DimensionesBridaService::aplicar($original, $modelo, $norma);
