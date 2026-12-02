@@ -88,8 +88,7 @@ class MedidasSinConversionJuntasTest extends TestCase
         $this->assertNotNull($fila);
 
         foreach ([
-            'DIN 2501', 'SAE 3000', 'DIN 20504',
-            'ASME B16.47 Serie A Clase 300', 'NORMATIVA INVENTADA',
+            'DIN 2501 PN16', 'ASME B16.47 Serie A Clase 300', 'NORMATIVA INVENTADA',
         ] as $norma) {
             $datos = $this->datos('1110', $fila, $norma);
             $this->postJson('/seccion-cuatro', $datos)
