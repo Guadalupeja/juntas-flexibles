@@ -137,7 +137,7 @@ if ($pn !== '' && (
     || (string) $datos['normativas_brida'] !== 'DIN 2501'
     || !in_array($pn, ['PN10', 'PN16'], true)
 )) {
-    throw \\Illuminate\\Validation\\ValidationException::withMessages([
+    throw \Illuminate\Validation\ValidationException::withMessages([
         'din_pn' => 'La clase PN seleccionada no corresponde a este modelo.',
     ]);
 }
