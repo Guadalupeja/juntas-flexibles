@@ -161,8 +161,19 @@ body.ficha-conica .seccion_2 p {
     line-height: 13px;
     margin: 2px 0;
 }
+body.ficha-conica .seccion_2 td:first-child {
+    width: 27%;
+    text-align: center;
+    vertical-align: middle;
+}
+body.ficha-conica .seccion_2 td:last-child {
+    width: 73%;
+    vertical-align: middle;
+}
 body.ficha-conica .imagen-destacada {
-    max-width: 115px;
+    width: 155px;
+    max-width: 155px;
+    height: auto;
 }
 /* La galeria empieza debajo del titulo; evitar superponer imagenes.
    Alinear ambos encabezados desde el borde superior de la fila. */
@@ -170,10 +181,14 @@ body.ficha-conica .seccion_3 td {
     vertical-align: top;
 }
 body.ficha-conica .seccion_3 .galeriaPDF > div {
-    padding-top: 18px;
+    padding-top: 10px;
+    padding-left: 26px;
 }
 body.ficha-conica .seccion_3 h3 {
-    margin: 0 0 5px;
+    margin: 0 0 7px;
+}
+body.ficha-conica .seccion_3 .materiales h3 {
+    margin-bottom: 8px;
 }
 body.ficha-conica .seccion_3 img {
     width: 68px;
@@ -191,10 +206,13 @@ body.ficha-conica .seccion_4 td {
     vertical-align: top;
 }
 body.ficha-conica .seccion_4 h3 {
-    margin: 3px 0 5px;
+    margin: 3px 0 7px;
+    text-align: left !important;
+    padding-left: 36px;
 }
 body.ficha-conica .seccion_4 img {
     width: 195px;
+    margin-top: 12px;
 }
 body.ficha-conica .seccion_4 li,
 body.ficha-conica .rangos li {
