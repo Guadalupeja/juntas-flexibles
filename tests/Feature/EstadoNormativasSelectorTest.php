@@ -97,4 +97,14 @@ class EstadoNormativasSelectorTest extends TestCase
             }
         }
     }
+
+    public function test_selector_aclara_rangos_oficiales_y_patrones_comerciales(): void
+    {
+        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '12'));
+        $respuesta->assertOk();
+        $respuesta->assertSee('NPS 1/2 a 24');
+        $respuesta->assertSee('NPS 26 a 60');
+        $respuesta->assertSee('designaciones comerciales de perforacion');
+        $respuesta->assertSee('DIN 20504 requiere identificar');
+    }
 }
