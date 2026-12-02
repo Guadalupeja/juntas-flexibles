@@ -92,9 +92,20 @@ class FlujoSeisModelosJuntasTest extends TestCase
                 ->once()
                 ->with('cotizacion-generada', Mockery::on(
                     function ($recibido) use ($modelo, $fila) {
-                        return (string) $recibido['modelo'] === $modelo
-                            && ($recibido['productos_seleccionados'] === $fila
-                                || in_array($modelo, ['1110', '2210'], true));
+                        $resultado = $recibido['productos_seleccionados'];
+                        if ((string) $recibido['modelo'] !== $modelo) {
+                            return false;
+                        }
+
+                        if (in_array($modelo, ['1110', '2210'], true)) {
+                            return is_array($resultado)
+                                && count($resultado) === 12
+                                && $resultado[0] === $fila[0]
+                                && $resultado[1] === $fila[1]
+                                && array_slice($resultado, 6) === array_slice($fila, 6);
+                        }
+
+                        return $resultado === $fila;
                     }
                 ))
                 ->andReturn($pdf);
