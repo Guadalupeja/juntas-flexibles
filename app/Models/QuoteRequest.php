@@ -15,6 +15,7 @@ class QuoteRequest extends Model
         'normativas_brida',
         'material_bridas',
         'tipo_brida',
+        'fabricacion_especial',
         'temperatura_info',
         'temperatura_info2',
         'diametro_tuberia',
@@ -32,5 +33,6 @@ class QuoteRequest extends Model
 
     protected $casts = [
         'contactado_at' => 'datetime',
+        'fabricacion_especial' => 'boolean',
     ];
 }
