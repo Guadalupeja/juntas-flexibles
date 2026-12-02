@@ -126,6 +126,13 @@ class DimensionesBridaService
         string $modelo,
         string $normativa
     ): array {
+        // Nunca modificar una fila si la combinacion no tiene cuatro
+        // dimensiones de conexion catalogadas y admitidas para ese NPS.
+        // En tal caso conservar los valores originales sin sustituciones.
+        if (!self::combinacionDisponible($valores, $modelo, $normativa)) {
+            return $valores;
+        }
+
         // DIN 2501: convertir dimensiones metricas para fichas en pulgadas.
         if (
             in_array($modelo, ['1110', '2210'], true)
