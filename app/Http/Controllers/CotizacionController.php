@@ -14,7 +14,7 @@ class CotizacionController extends Controller
 
         // Validación de los datos recibidos
         $request->validate([
-            'modelo' => 'required|string',
+            'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
             'descripcion' => 'required|string',
             'materiales' => 'required|string',
             'materiales2' => 'required|string',
@@ -194,8 +194,7 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
         // un producto cuya geometria aun esta por acordar.
         if (!empty($data['fabricacion_especial'])) {
             $tipo = strtoupper((string) preg_replace(
-                '/[^A-Za-z0-9]/', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE',
-                    (string) ($data['tipo_brida'] ?? ''))
+                '/[^A-Za-z0-9]/', '', (string) ($data['tipo_brida'] ?? '')
             ));
             $parte .= '/ESP-' . ($tipo !== '' ? $tipo : 'BRIDA');
         }
