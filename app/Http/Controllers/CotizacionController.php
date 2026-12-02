@@ -92,10 +92,12 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
         $solicitada = $request->boolean('fabricacion_especial');
         $modeloConGeometria = in_array((string) $data['modelo'], ['1110', '2210'], true);
 
-        if (!$catalogada && $modeloConGeometria && !$solicitada) {
+        if ((!$catalogada && $modeloConGeometria
+    || DimensionesBridaService::normativaPendiente((string) $data['normativas_brida']))
+    && !$solicitada) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'fabricacion_especial' =>
-                    'La solicitud de fabricacion especial debe confirmarse antes de generar el PDF.',
+                'normativas_brida' =>
+                    'Esta conexion requiere marcar solicitud de fabricacion especial antes de generar el PDF.',
             ]);
         }
 
