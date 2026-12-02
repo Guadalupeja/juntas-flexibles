@@ -100,6 +100,13 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
             Normativa de brida seleccionada:
             <strong class="font-bold">{{ $normativas_brida }}</strong>
           </h3>
+          @if(!empty($fabricacion_especial))
+            <p class="text-sm text-amber-900 font-semibold my-2" role="status">
+              SOLICITUD DE FABRICACION ESPECIAL. La norma elegida es solo
+              referencia de conexion. Las dimensiones de perforacion pendientes
+              seran definidas y aprobadas por BSH antes de fabricar.
+            </p>
+          @endif
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm font-light">
               Referencia comercial: este modelo no cuenta con tabla de conexion de brida
@@ -174,6 +181,9 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
           <input type="hidden" name="refuerzo" value="{{ $refuerzo }}">
           <input type="hidden" name="tipos_arco" value="{{ $tipos_arco }}">
           <input type="hidden" name="normativas_brida" value="{{ $normativas_brida }}">
+          @if(!empty($fabricacion_especial))
+            <input type="hidden" name="fabricacion_especial" value="1">
+          @endif
           <input type="hidden" name="material_bridas" value="{{ $material_bridas }}">
           <input type="hidden" name="tipo_brida" value="{{ $tipo_brida }}">
           <input type="hidden" name="temperatura_info" value="{{ $temperatura_info }}">
@@ -188,7 +198,7 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
           <input type="hidden" name="imagenes[]" value="{{ $imagen }}">
       @endforeach
 
-          <input class="bg-[#5a0f0d] text-white rounded-full py-4 px-12 hover:bg-red-800 transition-colors cursor-pointer text-base" type="submit" value="Generar PDF">
+          <input class="bg-[#5a0f0d] text-white rounded-full py-4 px-12 hover:bg-red-800 transition-colors cursor-pointer text-base" type="submit" value="{{ !empty($fabricacion_especial) ? 'Generar solicitud de fabricación especial' : 'Generar PDF' }}">
       </form>
 
       </div>
