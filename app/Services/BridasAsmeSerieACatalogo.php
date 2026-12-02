@@ -4,7 +4,10 @@ namespace App\Services;
 
 final class BridasAsmeSerieACatalogo
 {
-    // Tablas de perforacion Garlock, Serie A.
+    // Tablas de perforacion del manual tecnico Garlock 2020, p. 31.
+    // https://www.garlock.com/userfiles/docs/manuals/tm006-garlock-expansion-joint-tech-manual-na-2020en.pdf#page=31
+    // Los tamaños > NPS 60 son patrones de fabricante, NO ASME B16.47.
+    // Estos datos de conexion no certifican fabricabilidad ni presion BSH.
     // Todas las dimensiones lineales estan en pulgadas.
     // [diametro exterior, circulo, cantidad, diametro barreno]
     private const DATOS = [
@@ -34,6 +37,17 @@ final class BridasAsmeSerieACatalogo
             '32' => ['41 3/4', '38 1/2', 28, '1 5/8'],
             '34' => ['43 3/4', '40 1/2', 32, '1 5/8'],
             '36' => ['46', '42 3/4', 32, '1 5/8'],
+            '38' => ['48 3/4', '45 1/4', 32, '1 5/8'],
+            '40' => ['50 3/4', '47 1/4', 36, '1 5/8'],
+            '42' => ['53', '49 1/2', 36, '1 5/8'],
+            '48' => ['59 1/2', '56', 44, '1 5/8'],
+            '50' => ['61 3/4', '58 1/4', 44, '1 7/8'],
+            '54' => ['66 1/4', '62 3/4', 44, '2'],
+            '60' => ['73', '69 1/4', 52, '2'],
+            // Fuera de ASME B16.47 (NPS 26-60):
+            // patrones publicados por Garlock; requieren clasificacion especial.
+            '66' => ['80', '76', 52, '2'],
+            '72' => ['86 1/2', '82 1/2', 60, '2'],
         ],
         'ASME 250/300 A' => [
             '1' => ['4 7/8', '3 1/2', 4, '3/4'],
@@ -61,6 +75,12 @@ final class BridasAsmeSerieACatalogo
             '32' => ['45 1/4', '41 1/2', 28, '2'],
             '34' => ['47 1/2', '43 1/2', 28, '2'],
             '36' => ['50', '46', 32, '2 1/8'],
+            '40' => ['48 3/4', '45 1/2', 32, '1 3/4'],
+            '42' => ['50 3/4', '47 1/2', 32, '1 3/4'],
+            '48' => ['57 3/4', '54', 32, '2'],
+            '50' => ['60 1/4', '56 1/4', 32, '2 1/8'],
+            '54' => ['65 1/4', '61', 28, '2 3/8'],
+            '60' => ['71 1/4', '67', 32, '2 3/8'],
         ],
     ];
 
