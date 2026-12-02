@@ -389,15 +389,7 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             {{-- DIN 2501 existe para ensayos internos, no para generar fichas publicas. --}}
             <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
           </select>
-          <label for="fabricacion_especial" class="flex items-start gap-2 text-sm my-3">
-            <input id="fabricacion_especial" name="fabricacion_especial" type="checkbox"
-                   value="1" class="mt-1" onchange="actualizarOpcionesEspeciales()">
-            <span>Solicitar fabricacion especial / bajo especificacion cuando la medida
-              y conexion no tengan dimensiones normalizadas verificadas.
-              BSH confirmara la perforacion, tipo de brida y factibilidad;
-              no se declarara cumplimiento normativo sin validacion.</span>
-          </label>
-
+  
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm text-amber-900 my-2" role="note">
               En este modelo, la normativa elegida se registra como referencia comercial.
@@ -495,32 +487,6 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             document.body.appendChild(script);
           };
 
-
-         // Conservar las mismas opciones originales de norma. El usuario
-         // debe optar expresamente por solicitar una conexion especial.
-         function actualizarOpcionesEspeciales() {
-          var especial = document.getElementById('fabricacion_especial').checked;
-          var selector = document.getElementById('normativas_brida');
-          Array.prototype.forEach.call(selector.options, function(opcion) {
-            if (opcion.value === 'seleccionar') return;
-            if (opcion.dataset.normalDisabled === undefined) {
-              opcion.dataset.normalDisabled = opcion.disabled ? '1' : '0';
-              opcion.dataset.normalText = opcion.textContent;
-            }
-            if (especial) {
-              opcion.disabled = false;
-              if (opcion.dataset.normalDisabled === '1') {
-                opcion.textContent = opcion.value + ' (solicitud especial; conexion por definir)';
-              }
-            } else {
-              opcion.disabled = opcion.dataset.normalDisabled === '1';
-              opcion.textContent = opcion.dataset.normalText;
-              if (opcion.disabled && selector.value === opcion.value) {
-                selector.value = 'seleccionar';
-              }
-            }
-          });
-         }
 
          // Función para validar selectores
         function validarSelectores() {
