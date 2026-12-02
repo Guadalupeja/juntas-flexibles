@@ -359,6 +359,13 @@ class DimensionesBridaService
 
             $dn = self::medida((string) ($valores[$offset] ?? ''));
 
+            // Las medidas grandes anadidas al catalogo siguen en revision
+            // de fabricabilidad BSH. Tener datos Garlock no las habilita.
+            // Fuera de NPS 60 tampoco corresponde usar nombre ASME B16.47.
+            if (is_numeric($dn) && (float) $dn > 36) {
+                return false;
+            }
+
             return BridasAsmeSerieACatalogo::buscar(
                 $normativa,
                 $dn
