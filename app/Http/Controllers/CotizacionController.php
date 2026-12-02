@@ -88,16 +88,15 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
 }
         $data['encabezados_tabla'] = explode(',', $data['encabezados_tabla']);
 
-        // Recalcular en el servidor: nunca confiar únicamente en los campos ocultos del formulario.
-        // Validar compatibilidad antes de generar la ficha PDF.
-        if (!DimensionesBridaService::combinacionDisponible(
-            $data['productos_seleccionados'],
+        // Recalcular en el servidor y preservar los valores originales
+        // si la norma historica no tiene patron dimensional para esta medida.
+        // Nunca aceptar normas inventadas o las que siguen pendientes.
+        if (!DimensionesBridaService::opcionOriginalPermitida(
             (string) $data['modelo'],
             (string) $data['normativas_brida']
         )) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'normativas_brida' =>
-                    'No es posible generar la ficha: la normativa no dispone de dimensiones de conexión validadas para la medida seleccionada.',
+                'normativas_brida' => 'La normativa seleccionada no corresponde a este modelo.',
             ]);
         }
         $originalBarrenos = $data['productos_seleccionados'];
