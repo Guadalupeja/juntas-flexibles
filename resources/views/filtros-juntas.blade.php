@@ -330,12 +330,35 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             <option value="ASME B16.47 Serie B Clase 150" @disabled(!in_array((string) $modelo, ['1110', '2210'], true))>ASME B16.47 - Serie B - Clase 150</option>
             <option value="ANSI B16.5 #150">ANSI B16.5 #150</option>
             <option value="ANSI B16.5 #300">ANSI B16.5 #300</option>
-            {{-- Conexion SAE 3000 y DIN 20504: sin tabla dimensional validada. --}}
-            <option value="SAE 3000" disabled>SAE 3000 (pendiente de validacion tecnica)</option>
-            <option value="DIN 20504" disabled>DIN 20504 (pendiente de validacion tecnica)</option>
-            {{-- DIN 2501 existe para ensayos internos, no para generar fichas publicas. --}}
-            <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
+            <option value="SAE 3000">SAE 3000</option>
+            <option value="DIN 20504">DIN 20504</option>
+            <option value="DIN 2501">DIN 2501</option>
           </select>
+          @if((string) $modelo === '1110')
+            <div id="din_pn_contenedor" class="mt-2" hidden>
+              <label for="din_pn" class="block font-roboto text-primaryGray">Clase PN de DIN 2501:</label>
+              <select name="din_pn" id="din_pn" class="w-full p-2 border border-gray-300 rounded-md font-roboto text-primaryGray">
+                <option value="">Conservar dimensiones originales</option>
+                <option value="PN10">PN10</option>
+                <option value="PN16">PN16</option>
+              </select>
+            </div>
+            <script>
+              document.addEventListener('DOMContentLoaded', function () {
+                var norma = document.getElementById('normativas_brida');
+                var contenedor = document.getElementById('din_pn_contenedor');
+                var pn = document.getElementById('din_pn');
+                if (!norma || !contenedor || !pn) return;
+                function actualizarDin() {
+                  var activo = norma.value === 'DIN 2501';
+                  contenedor.hidden = !activo;
+                  if (!activo) pn.value = '';
+                }
+                norma.addEventListener('change', actualizarDin);
+                actualizarDin();
+              });
+            </script>
+          @endif
   
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm text-amber-900 my-2" role="note">
