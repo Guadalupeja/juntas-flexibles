@@ -188,7 +188,19 @@ if (in_array((string) $data['modelo'], ['1110', '2210'], true)) {
 
         $normaCodigo = $this->codigoNormativaBrida((string) $data['normativas_brida']);
 
-        return $modelo . '/' . $medidasCodigo . '/' . $materialCodigo . '/' . $normaCodigo;
+        $parte = $modelo . '/' . $medidasCodigo . '/' . $materialCodigo . '/' . $normaCodigo;
+
+        // No reutilizar el identificador de una ficha normalizada para
+        // un producto cuya geometria aun esta por acordar.
+        if (!empty($data['fabricacion_especial'])) {
+            $tipo = strtoupper((string) preg_replace(
+                '/[^A-Za-z0-9]/', '', iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE',
+                    (string) ($data['tipo_brida'] ?? ''))
+            ));
+            $parte .= '/ESP-' . ($tipo !== '' ? $tipo : 'BRIDA');
+        }
+
+        return $parte;
     }
 
     /**
