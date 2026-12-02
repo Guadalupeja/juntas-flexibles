@@ -51,6 +51,9 @@ class FlujoSeisModelosJuntasTest extends TestCase
     public function test_seleccion_de_medidas_y_configuracion_en_seis_modelos(): void
     {
         foreach ($this->escenarios() as $modelo => $fila) {
+            // PHP convierte las claves numericas del arreglo en enteros.
+            // Los modelos se comparan como codigos de texto en el servicio.
+            $modelo = (string) $modelo;
             $this->assertNotNull($fila, "Sin datos para $modelo");
 
             $primera = $this->post('/filtros-seleccion', $this->comunes($modelo, $fila) + [
@@ -76,6 +79,9 @@ class FlujoSeisModelosJuntasTest extends TestCase
     public function test_generacion_de_ficha_por_http_para_seis_modelos(): void
     {
         foreach ($this->escenarios() as $modelo => $fila) {
+            // PHP convierte las claves numericas del arreglo en enteros.
+            // Los modelos se comparan como codigos de texto en el servicio.
+            $modelo = (string) $modelo;
             $this->assertNotNull($fila);
 
             $datos = $this->seleccion($modelo, $fila);
