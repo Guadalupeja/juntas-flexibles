@@ -85,3 +85,31 @@ Por cada combinación guardar:
 
 La investigación y sus pruebas no autorizan despliegue ni
 modifican la rama principal o el sitio productivo.
+
+## Verificación complementaria del 2 de diciembre de 2026
+
+- **DIN 2501**: se contrastaron las 60 filas internas PN6/PN10/PN16/PN25
+  para 15 DN usando SAMSON AB 02 EN (DN25–400, edición 2018) y ASC
+  Armaturen TA 2.0 (DN500, edición 2013). Ver
+  `docs/verificacion-din-2501-pn-20261202.md`. Las tablas son de
+  fabricantes y no sustituyen la copia autorizada de DIN EN 1092-1.
+  El selector sigue mostrando solo `DIN 2501` y no recibe PN; por
+  tanto, **no se debe activar un ajuste DIN automático**.
+- **SAE 3000**: la norma oficial SAE J518/1:2023 se refiere a una
+  conexión hidráulica Code 61 mediante cuatro tornillos;
+  ISO 6162-1:2012 describe conexiones de este tipo desde DN13
+  hasta DN127. No es una tabla circular equivalente a las cuatro
+  dimensiones del configurador de juntas. Falta plano de
+  fabricación del proveedor y confirmación de modelos aplicables.
+  Fuentes: https://saemobilus.sae.org/standards/j5181_202303-hydraulic-flange-tube-pipe-hose-connections-four-screw-flange-connection-part-1-35-35-mpa-code-61
+  y https://www.iso.org/standard/52096.html.
+- **DIN 20504**: no se encontró una referencia oficial de
+  conexión de bridas con ese identificador. La norma DIN EN ISO
+  20504:2023-03 identificada por DIN Media pertenece a ensayos
+  de cerámicos técnicos, no a bridas. No debe equipararse por
+  coincidencia parcial de número. Se requiere ficha/plano del
+  fabricante con denominación exacta.
+  Fuente: https://www.dinmedia.de/en/standard/din-en-iso-20504/362885427.
+
+**Sin cambios en las dimensiones originales ni en las opciones
+del selector.** Los bloqueos técnicos actuales se conservan.
