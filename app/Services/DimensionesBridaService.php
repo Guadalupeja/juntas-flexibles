@@ -4,6 +4,15 @@ namespace App\Services;
 
 class DimensionesBridaService
 {
+    // Las conexiones sin ficha dimensional verificable no se publican.
+    public static function normativaPendiente(string $normativa): bool
+    {
+        $normativa = trim($normativa);
+
+        return in_array($normativa, ['SAE 3000', 'DIN 20504'], true)
+            || preg_match('/^DIN 2501(?:\s|$)/', $normativa) === 1;
+    }
+
     // ASME B16.5 Clase 300.
     // Exterior, circulo de barrenos y diametro de barreno.
     // Todas las medidas se expresan en pulgadas.
@@ -302,6 +311,19 @@ class DimensionesBridaService
         string $modelo,
         string $normativa
     ): bool {
+        $normativa = trim($normativa);
+
+        // No existen tablas de conexion para estas designaciones.
+        if (in_array($normativa, ['SAE 3000', 'DIN 20504'], true)) {
+            return false;
+        }
+
+        // El catalogo DIN 2501 solo cubre los modelos 1110 y 2210.
+        if (!in_array($modelo, ['1110', '2210'], true)
+            && preg_match('/^DIN 2501(?:\s|$)/', $normativa)) {
+            return false;
+        }
+
         // Solo aceptar combinaciones DIN catalogadas.
         if (
             in_array($modelo, ['1110', '2210'], true)
