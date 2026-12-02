@@ -326,8 +326,7 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             <option value="seleccionar" selected>Seleccionar</option>
             <option value="ASME 125/150 A">ASME 125/150 A</option>
             <option value="ASME 250/300 A">ASME 250/300 A</option>
-            <option value="ASME B16.47 Serie A Clase 150" @disabled(!in_array((string) $modelo, ['1110', '2210'], true))>ASME B16.47 - Serie A - Clase 150</option>
-            <option value="ASME B16.47 Serie B Clase 150" @disabled(!in_array((string) $modelo, ['1110', '2210'], true))>ASME B16.47 - Serie B - Clase 150</option>
+            <option value="ASME B16.47">ASME B16.47</option>
             <option value="ANSI B16.5 #150">ANSI B16.5 #150</option>
             <option value="ANSI B16.5 #300">ANSI B16.5 #300</option>
             <option value="SAE 3000">SAE 3000</option>
