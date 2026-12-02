@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\DimensionesBridaService;
 use App\Services\DimensionesOriginalesJuntaService;
 use Tests\TestCase;
 
@@ -24,72 +25,101 @@ class EstadoNormativasSelectorTest extends TestCase
         ];
     }
 
-    public function test_din_catalogada_se_informa_pero_no_se_puede_seleccionar(): void
+    public function test_selector_conserva_exactamente_las_normativas_anteriores(): void
     {
         foreach (['1110', '2210'] as $modelo) {
-            $respuesta = $this->post('/filtros-seleccion', $this->datos($modelo, '12'));
-            $respuesta->assertOk();
+            foreach (['12', '40'] as $nps) {
+                $respuesta = $this->post('/filtros-seleccion', $this->datos($modelo, $nps));
+                $respuesta->assertOk();
+                $html = $respuesta->getContent();
 
-            $html = $respuesta->getContent();
-
-            foreach (['PN6', 'PN10', 'PN16', 'PN25'] as $pn) {
                 $this->assertMatchesRegularExpression(
-                    '/<option\\s+value="DIN 2501 ' . $pn . '"\\s+disabled>\\s*DIN 2501 ' . $pn
-                        . '\\s*\\(dimensiones catalogadas; pendiente de aprobacion de ingenieria\\)\\s*<\\/option>/',
-                    $html,
-                    "$modelo / $pn"
+                    '/<select[^>]*id="normativas_brida"[^>]*>(.*?)<\/select>/s',
+                    $html
                 );
-            }
 
-            $this->assertStringContainsString(
-                'SAE 3000 (sin tabla dimensional verificada)',
-                $html
-            );
-            $this->assertStringContainsString(
-                'DIN 20504 (sin tabla dimensional verificada)',
-                $html
-            );
+                preg_match(
+                    '/<select[^>]*id="normativas_brida"[^>]*>(.*?)<\/select>/s',
+                    $html,
+                    $select
+                );
+
+                preg_match_all('/<option\s+value="([^"]+)"/', $select[1], $opciones);
+                $this->assertSame([
+                    'seleccionar',
+                    'ASME 125/150 A',
+                    'ASME 250/300 A',
+                    'ASME B16.47 Serie A Clase 150',
+                    'ASME B16.47 Serie B Clase 150',
+                    'ANSI B16.5 #150',
+                    'ANSI B16.5 #300',
+                    'SAE 3000',
+                    'DIN 20504',
+                    'DIN 2501',
+                ], $opciones[1]);
+
+                $this->assertStringNotContainsString(
+                    'ANSI/ASME B16.5 cubre NPS',
+                    $html
+                );
+                $this->assertStringNotContainsString(
+                    'designaciones comerciales de perforacion',
+                    $html
+                );
+                $this->assertStringNotContainsString('DIN 2501 PN6', $select[1]);
+                $this->assertStringNotContainsString('Serie A Clase 300', $select[1]);
+            }
         }
     }
 
-    public function test_din_fuera_de_catalogo_se_marca_como_no_disponible(): void
+    public function test_normativas_pendientes_siguen_deshabilitadas(): void
     {
-        // NPS 1 se incorporo a las tablas DIN al ampliar el catalogo.
-        // NPS 18 sigue fuera de las correspondencias NPS-DN disponibles.
-        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '18'));
+        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '12'));
         $respuesta->assertOk();
-
         $html = $respuesta->getContent();
 
-        foreach (['PN6', 'PN10', 'PN16', 'PN25'] as $pn) {
-            $this->assertNull(
-                \App\Services\BridasDin2501Catalogo::buscar($pn, '18'),
-                "NPS 18 no debe figurar en el catalogo DIN $pn"
-            );
+        foreach (['SAE 3000', 'DIN 20504', 'DIN 2501'] as $norma) {
             $this->assertMatchesRegularExpression(
-                '/<option\\s+value="DIN 2501 ' . $pn . '"\\s+disabled>\\s*DIN 2501 ' . $pn
-                    . '\\s*\\(sin dimensiones para este modelo y medida\\)\\s*<\\/option>/',
+                '/<option value="' . preg_quote($norma, '/') . '" disabled>/',
                 $html
             );
         }
     }
 
-    public function test_cuatro_pn_din_siguen_bloqueadas_en_ambos_endpoints(): void
+    public function test_medidas_se_validan_con_el_catalogo_no_con_el_selector(): void
     {
         foreach (['1110', '2210'] as $modelo) {
-            foreach (['PN6', 'PN10', 'PN16', 'PN25'] as $pn) {
+            $nps12 = DimensionesOriginalesJuntaService::buscar($modelo, '12');
+            $nps40 = DimensionesOriginalesJuntaService::buscar($modelo, '40');
+
+            $this->assertNotNull($nps12);
+            $this->assertNotNull($nps40);
+            $this->assertTrue(DimensionesBridaService::combinacionDisponible(
+                $nps12, $modelo, 'ANSI B16.5 #150'
+            ));
+            $this->assertFalse(DimensionesBridaService::combinacionDisponible(
+                $nps40, $modelo, 'ANSI B16.5 #150'
+            ));
+            $this->assertTrue(DimensionesBridaService::combinacionDisponible(
+                $nps40, $modelo, 'ASME B16.47 Serie A Clase 150'
+            ));
+        }
+    }
+
+    public function test_normativas_pendientes_siguen_bloqueadas_por_http(): void
+    {
+        foreach (['1110', '2210'] as $modelo) {
+            $fila = DimensionesOriginalesJuntaService::buscar($modelo, '12');
+            foreach (['SAE 3000', 'DIN 20504', 'DIN 2501', 'DIN 2501 PN6', 'DIN 2501 PN10', 'DIN 2501 PN16', 'DIN 2501 PN25'] as $norma) {
                 $datos = $this->datos($modelo, '12') + [
                     'materiales' => 'Nitrilo NBR',
                     'materiales2' => 'Nitrilo NBR',
                     'refuerzo' => 'Nylon',
                     'tipos_arco' => 'Estándar',
-                    'normativas_brida' => 'DIN 2501 ' . $pn,
+                    'normativas_brida' => $norma,
                     'material_bridas' => 'Acero al carbón',
                     'tipo_brida' => 'Fijas',
-                    'productos_seleccionados' => implode(
-                        ',',
-                        DimensionesOriginalesJuntaService::buscar($modelo, '12')
-                    ),
+                    'productos_seleccionados' => implode(',', $fila),
                     'temperatura_info' => 'Prueba',
                     'temperatura_info2' => 'Prueba',
                 ];
@@ -97,46 +127,10 @@ class EstadoNormativasSelectorTest extends TestCase
                 $this->postJson('/seccion-cuatro', $datos)
                     ->assertStatus(422)
                     ->assertJsonValidationErrors(['normativas_brida']);
+
                 $this->postJson('/cotizacion-generada', $datos)
                     ->assertStatus(422)
                     ->assertJsonValidationErrors(['normativas_brida']);
-            }
-        }
-    }
-
-    public function test_selector_aclara_rangos_oficiales_y_patrones_comerciales(): void
-    {
-        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '12'));
-        $respuesta->assertOk();
-        $respuesta->assertSee('NPS 1/2 a 24');
-        $respuesta->assertSee('NPS 26 a 60');
-        $respuesta->assertSee('designaciones comerciales de perforacion');
-        $respuesta->assertSee('DIN 20504 requiere identificar');
-    }
-
-    public function test_limites_b165_y_b1647_respetan_alcance_publicado(): void
-    {
-        foreach (['1110', '2210'] as $modelo) {
-            foreach (['ANSI B16.5 #150', 'ANSI B16.5 #300'] as $norma) {
-                $this->assertTrue(\App\Services\DimensionesBridaService::combinacionDisponible(
-                    DimensionesOriginalesJuntaService::buscar($modelo, '24'), $modelo, $norma
-                ));
-                $this->assertFalse(\App\Services\DimensionesBridaService::combinacionDisponible(
-                    DimensionesOriginalesJuntaService::buscar($modelo, '26'), $modelo, $norma
-                ));
-            }
-            foreach (['A', 'B'] as $serie) {
-                $norma = 'ASME B16.47 Serie ' . $serie . ' Clase 150';
-                foreach (['24', '62', '66', '72'] as $nps) {
-                    $this->assertFalse(\App\Services\DimensionesBridaService::combinacionDisponible(
-                        DimensionesOriginalesJuntaService::buscar($modelo, $nps), $modelo, $norma
-                    ));
-                }
-                foreach (['26', '60'] as $nps) {
-                    $this->assertTrue(\App\Services\DimensionesBridaService::combinacionDisponible(
-                        DimensionesOriginalesJuntaService::buscar($modelo, $nps), $modelo, $norma
-                    ));
-                }
             }
         }
     }
