@@ -115,4 +115,31 @@ class PreservacionTablasOriginalesTest extends TestCase
             }
         }
     }
+
+    public function test_reemplaza_los_cuatro_campos_cuando_existe_patron_catalogado(): void
+    {
+        foreach (['1110', '2210'] as $modelo) {
+            $fila12 = DimensionesOriginalesJuntaService::buscar($modelo, '12');
+            $this->assertNotNull($fila12);
+            $ajustada300 = DimensionesBridaService::aplicar(
+                $fila12, $modelo, 'ANSI B16.5 #300'
+            );
+            $this->assertSame(
+                ['20 1/2', '17 3/4', '16', '1 1/4'],
+                array_slice($ajustada300, 2, 4),
+                "$modelo / ANSI 300 / 12"
+            );
+
+            $fila40 = DimensionesOriginalesJuntaService::buscar($modelo, '40');
+            $this->assertNotNull($fila40);
+            $ajustadaB = DimensionesBridaService::aplicar(
+                $fila40, $modelo, 'ASME B16.47 Serie B Clase 150'
+            );
+            $this->assertSame(
+                ['46 1/4', '44 1/8', '44', '1 1/8'],
+                array_slice($ajustadaB, 2, 4),
+                "$modelo / B16.47 B / 40"
+            );
+        }
+    }
 }
