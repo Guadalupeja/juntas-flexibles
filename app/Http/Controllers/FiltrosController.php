@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\DimensionesBridaService;
-use App\Services\SolicitudEspecialJuntaService;
 
 class FiltrosController extends Controller
 {
@@ -13,7 +12,7 @@ class FiltrosController extends Controller
         // Validar los datos recibidos
         $request->validate([
             'resultado' => 'required',
-            'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
+            'modelo' => 'required',
             'descripcion' => 'required',
             'imagen_2d' => 'required',
             'imagen_diagrama' => 'required',
@@ -50,7 +49,7 @@ class FiltrosController extends Controller
 {
     // Validar datos enviados desde filtros-juntas
     $request->validate([
-        'modelo' => 'required|string|in:1110,2210,111C,111E,1120,1130',
+        'modelo' => 'required',
         'descripcion' => 'required',
         'imagen_2d' => 'required',
         'imagen_diagrama' => 'required',
@@ -69,10 +68,10 @@ class FiltrosController extends Controller
 
     ]);
 
-    // Solo las nueve opciones originales, sin aceptar normas inventadas por POST.
-    if (!SolicitudEspecialJuntaService::normativaPermitida((string) $request->input('normativas_brida'))) {
+    // El selector HTML no reemplaza la validacion del servidor.
+    if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
         throw \Illuminate\Validation\ValidationException::withMessages([
-            'normativas_brida' => 'La conexion solicitada no pertenece a las opciones del configurador.',
+            'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de continuar.',
         ]);
     }
 
@@ -91,7 +90,6 @@ class FiltrosController extends Controller
         'normativas_brida',
         'material_bridas',
         'tipo_brida',
-        'fabricacion_especial',
         'resultado',
         'encabezados_tabla', // Incluir los encabezados
     ]);
@@ -125,48 +123,33 @@ if (in_array((string) $datos['modelo'], ['1110', '2210'], true)) {
 
     $datos['resultado'] = array_merge([$entrada[0]], $original);
 
+    // DIN permanece bloqueado hasta terminar su validacion tecnica.
+    if (preg_match('/^DIN 2501(?: |$)/', (string) $datos['normativas_brida'])) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'normativas_brida' => 'DIN 2501 aun no esta disponible para generar fichas.',
+        ]);
+    }
 } // Convertir resultado a array
-// Una medida del proveedor puede cotizarse con conexion especial.
-// Esa modalidad requiere aceptacion explicita cuando el modelo tiene
-// tabla de brida; en los otros cuatro modelos es referencia comercial.
-$catalogada = DimensionesBridaService::combinacionDisponible(
+if (!DimensionesBridaService::combinacionDisponible(
+    $datos['resultado'],
+    (string) $datos['modelo'],
+    (string) $datos['normativas_brida']
+)) {
+    throw \Illuminate\Validation\ValidationException::withMessages([
+        'normativas_brida' =>
+            'La normativa seleccionada no dispone de dimensiones de conexión validadas para esta medida. Selecciona una configuración compatible.',
+    ]);
+}
+$originalBarrenos = $datos['resultado'];
+
+$datos['resultado'] = DimensionesBridaService::aplicar(
     $datos['resultado'],
     (string) $datos['modelo'],
     (string) $datos['normativas_brida']
 );
-$solicitada = $request->boolean('fabricacion_especial');
-$modeloConGeometria = in_array((string) $datos['modelo'], ['1110', '2210'], true);
-
-if ((!$catalogada && $modeloConGeometria
-    || DimensionesBridaService::normativaPendiente((string) $datos['normativas_brida']))
-    && !$solicitada) {
-    throw \Illuminate\Validation\ValidationException::withMessages([
-        'normativas_brida' =>
-            'Esta conexion requiere marcar solicitud de fabricacion especial antes de continuar.',
-    ]);
-}
-
-$datos['fabricacion_especial'] = SolicitudEspecialJuntaService::esEspecial(
-    (string) $datos['modelo'],
-    $datos['resultado'],
-    (string) $datos['normativas_brida'],
-    $solicitada
-);
-$originalBarrenos = $datos['resultado'];
-
-$datos['resultado'] = $datos['fabricacion_especial']
-    ? SolicitudEspecialJuntaService::sinGeometriaNormativa(
-        $datos['resultado'], (string) $datos['modelo'], 1
-    )
-    : DimensionesBridaService::aplicar(
-        $datos['resultado'],
-        (string) $datos['modelo'],
-        (string) $datos['normativas_brida']
-    );
 
 $datos['validacion_brida_pendiente'] =
-    !$datos['fabricacion_especial']
-    && DimensionesBridaService::barrenosModificados(
+    DimensionesBridaService::barrenosModificados(
         $originalBarrenos,
         $datos['resultado']
     );
