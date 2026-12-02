@@ -348,26 +348,17 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 @else
     <option value="ASME 250/300 A" disabled>ASME 250/300 A (no disponible para esta medida)</option>
 @endif
-                        @php
-                $partesBrida = explode(',', (string) $resultado);
-                $indiceBrida = count($partesBrida) === 13 ? 1 : 0;
-                $dnBrida = trim((string) ($partesBrida[$indiceBrida] ?? ''));
-
-                $permitirB1647 =
-                    in_array((string) $modelo, ['1110', '2210'], true)
-                    && in_array($dnBrida, [
-                        '26', '28', '30', '32', '34', '36',
-                        '38', '40', '42', '44', '48', '50',
-                        '54', '56', '60',
-                    ], true);
+            @php
+                $filaBrida = explode(',', (string) $resultado);
+                $b1647A = \App\Services\DimensionesBridaService::combinacionDisponible(
+                    $filaBrida, (string) $modelo, 'ASME B16.47 Serie A Clase 150'
+                );
+                $b1647B = \App\Services\DimensionesBridaService::combinacionDisponible(
+                    $filaBrida, (string) $modelo, 'ASME B16.47 Serie B Clase 150'
+                );
             @endphp
-
-            @if($permitirB1647)
-              <option value="ASME B16.47 Serie A Clase 150">ASME B16.47 - Serie A - Clase 150</option>
-              <option value="ASME B16.47 Serie B Clase 150">ASME B16.47 - Serie B - Clase 150</option>
-            @else
-              <option value="ASME B16.47" disabled>ASME B16.47 (no disponible para esta medida)</option>
-            @endif
+            <option value="ASME B16.47 Serie A Clase 150" @disabled(!$b1647A)>ASME B16.47 - Serie A - Clase 150 @if(!$b1647A)(no disponible para esta medida)@endif</option>
+            <option value="ASME B16.47 Serie B Clase 150" @disabled(!$b1647B)>ASME B16.47 - Serie B - Clase 150 @if(!$b1647B)(no disponible para esta medida)@endif</option>
             @if(
     !in_array((string) $modelo, ['1110', '2210'], true)
     || \App\Services\DimensionesBridaService::combinacionDisponible(
