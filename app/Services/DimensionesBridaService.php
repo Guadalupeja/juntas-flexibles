@@ -366,8 +366,16 @@ class DimensionesBridaService
         }
 
         if (!in_array($modelo, ['1110', '2210'], true)) {
-            // No reutilizar geometria B16.47 en modelos sin catalogo.
-            return !str_starts_with($normativa, 'ASME B16.47');
+            // Los otros modelos poseen tablas distintas, sin geometria de
+            // brida catalogada. Se conserva la seleccion historica como
+            // referencia descriptiva, nunca como ajuste dimensional.
+            // Rechazar cualquier norma ajena a las opciones originales.
+            return in_array($normativa, [
+                'ASME 125/150 A',
+                'ASME 250/300 A',
+                'ANSI B16.5 #150',
+                'ANSI B16.5 #300',
+            ], true);
         }
 
         if (preg_match(
