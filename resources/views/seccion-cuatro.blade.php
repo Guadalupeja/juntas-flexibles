@@ -210,6 +210,7 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
         :refuerzo="$refuerzo"
         :tipos-arco="$tipos_arco"
         :normativas-brida="$normativas_brida"
+        :fabricacion-especial="!empty($fabricacion_especial)"
         :material-bridas="$material_bridas"
         :tipo-brida="$tipo_brida"
         :temperatura-info="$temperatura_info"
