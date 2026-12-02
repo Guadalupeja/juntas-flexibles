@@ -6,9 +6,14 @@ final class BridasDin2501Catalogo
 {
     // Conexiones DIN EN 1092-1 / DIN 2501 (SAMSON AB 02 EN, marzo 2018).
     // https://www.samson.de/document/t00020en.pdf (pag. 1)
-    // DN500 corresponde al catalogo previo, fuera del alcance de la
-    // tabla comparativa Samson citada: requiere comprobacion adicional.
-    // Datos internos, pendientes de aprobacion para cada junta BSH.
+    // DN500 no aparece en SAMSON AB 02 EN; contrastado con ASC
+    // Armaturen, TA 2.0 (enero 2013), tabla PN6/10/16/25:
+    // https://www.ascgmbh.de/files/flanschanschlussma_e_nach_din_2501_ta2.0_1.pdf
+    // Atención: DN65 PN16 puede tener 4 u 8 barrenos según material
+    // y acuerdo con el fabricante; aquí se registra la variante
+    // de 8 barrenos de acero publicada por SAMSON.
+    // Las cuatro tablas siguen siendo internas: faltan PN especifica
+    // elegida por el cliente y aprobación de ingeniería BSH.
     // Dimensiones de conexion en mm:
     // exterior, circulo, numero de barrenos, diametro de barreno.
     private const DATOS = [
