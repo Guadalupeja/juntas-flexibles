@@ -68,6 +68,13 @@ class FiltrosController extends Controller
 
     ]);
 
+    // El selector HTML no reemplaza la validacion del servidor.
+    if (DimensionesBridaService::normativaPendiente((string) $request->input('normativas_brida'))) {
+        throw \Illuminate\Validation\ValidationException::withMessages([
+            'normativas_brida' => 'Esta normativa requiere validacion dimensional y de compatibilidad antes de continuar.',
+        ]);
+    }
+
     // Obtener todos los datos necesarios
     $datos = $request->only([
         'modelo',
