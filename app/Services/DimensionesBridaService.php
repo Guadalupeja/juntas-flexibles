@@ -91,7 +91,7 @@ class DimensionesBridaService
 
         if (
             count($valores) === 13
-            && trim((string) $valores[0]) === ''
+            && in_array(trim((string) $valores[0]), ['', 'seleccion'], true)
         ) {
             return 1;
         }
