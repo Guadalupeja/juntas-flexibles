@@ -189,13 +189,7 @@ body.ficha-extensa .footer img {
     </header>
 
     <div class="seccion_1">
-        <h1>{{ !empty($fabricacion_especial) ? 'SOLICITUD DE FABRICACIÓN ESPECIAL' : 'FICHA TÉCNICA' }} JUNTA DE EXPANSIÓN ESTILO {{ $modelo }}</h1>
-        @if(!empty($fabricacion_especial))
-            <p style="font-size: 10px; margin: 4px 0; color: #7b341e;">
-                Documento para consulta y cotización. No es un plano aprobado para fabricación
-                ni certifica conformidad con la normativa de brida de referencia.
-            </p>
-        @endif
+        <h1>FICHA TÉCNICA JUNTA DE EXPANSIÓN ESTILO {{ $modelo }}</h1>
     </div>
 
     <section class="seccion_2">
@@ -271,14 +265,7 @@ body.ficha-extensa .footer img {
             @else
                 <li>{{ $materiales }}: <strong>{{ $temperatura_info2 }}</strong>; {{ $materiales2 }}: <strong>{{ $temperatura_info }}</strong></li>
             @endif
-            <li>{{ !empty($fabricacion_especial) ? 'Conexión solicitada como referencia' : 'Normativa de brida seleccionada' }}: <strong>{{ $normativas_brida }}</strong></li>
-            @if(!empty($fabricacion_especial))
-                <li><strong>Fabricación especial bajo especificación:</strong>
-                    confirmar dimensiones de brida, patrón de barrenado, presión de diseño
-                    y factibilidad técnica con BSH antes de fabricar.
-                    Los campos "Por definir" no son dimensiones de fabricación.
-                </li>
-            @endif
+            <li>Normativa de brida seleccionada: <strong>{{ $normativas_brida }}</strong></li>
             @if (!in_array((string) $modelo, ['1110', '2210'], true))
                 <li>Referencia comercial. Este modelo no dispone de geometria de conexion de brida validada en el configurador; las dimensiones originales no se recalculan. Confirmar conexion y presion admisible con el fabricante.</li>
             @endif
