@@ -80,7 +80,10 @@ class AjustesVisualesFichaJuntaTest extends TestCase
             $this->assertStringContainsString('ficha-conica', $html);
             $this->assertStringContainsString('body.ficha-conica .seccion_3 td {', $html);
             $this->assertStringContainsString('body.ficha-conica .seccion_4 td {', $html);
-            $this->assertStringContainsString('padding-top: 18px;', $html);
+            $this->assertStringContainsString('padding-top: 10px;', $html);
+            $this->assertStringContainsString('width: 155px;', $html);
+            $this->assertStringContainsString('text-align: left !important;', $html);
+            $this->assertStringContainsString('margin-top: 12px;', $html);
             $this->assertStringNotContainsString('padding-top: 2px;', $html);
             $this->assertStringContainsString('ø MAYOR in:', $html);
             $this->assertStringContainsString('ø MENOR in:', $html);
