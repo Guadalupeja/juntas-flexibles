@@ -324,15 +324,6 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
           </label>
           <select name="normativas_brida" id="normativas_brida" class="w-full p-2 border border-gray-300 rounded-md mt-2 font-roboto text-primaryGray">
             <option value="seleccionar" selected>Seleccionar</option>
-            @php
-                $filaBrida = explode(',', (string) $resultado);
-                $npsBrida = trim((string) ($filaBrida[1] ?? ''));
-                $modeloConCatalogo = in_array((string) $modelo, ['1110', '2210'], true);
-                $serie150Catalogada = $modeloConCatalogo
-                    && \App\Services\BridasAsmeSerieACatalogo::buscar('ASME 125/150 A', $npsBrida) !== null;
-                $serie300Catalogada = $modeloConCatalogo
-                    && \App\Services\BridasAsmeSerieACatalogo::buscar('ASME 250/300 A', $npsBrida) !== null;
-            @endphp
                         @if(
     !in_array((string) $modelo, ['1110', '2210'], true)
     || \App\Services\DimensionesBridaService::combinacionDisponible(
@@ -343,7 +334,7 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 )
     <option value="ASME 125/150 A">ASME 125/150 A</option>
 @else
-    <option value="ASME 125/150 A" disabled>ASME 125/150 A ({{ $serie150Catalogada ? 'patron documentado; pendiente de aprobacion BSH' : 'sin geometria verificada para esta medida' }})</option>
+    <option value="ASME 125/150 A" disabled>ASME 125/150 A (no disponible para esta medida)</option>
 @endif
                         @if(
     !in_array((string) $modelo, ['1110', '2210'], true)
@@ -355,7 +346,7 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 )
     <option value="ASME 250/300 A">ASME 250/300 A</option>
 @else
-    <option value="ASME 250/300 A" disabled>ASME 250/300 A ({{ $serie300Catalogada ? 'patron documentado; pendiente de aprobacion BSH' : 'sin geometria verificada para esta medida' }})</option>
+    <option value="ASME 250/300 A" disabled>ASME 250/300 A (no disponible para esta medida)</option>
 @endif
             @php
                 $filaBrida = explode(',', (string) $resultado);
@@ -368,19 +359,6 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
             @endphp
             <option value="ASME B16.47 Serie A Clase 150" @disabled(!$b1647A)>ASME B16.47 - Serie A - Clase 150 @if(!$b1647A)(no disponible para esta medida)@endif</option>
             <option value="ASME B16.47 Serie B Clase 150" @disabled(!$b1647B)>ASME B16.47 - Serie B - Clase 150 @if(!$b1647B)(no disponible para esta medida)@endif</option>
-            {{-- Clase 300 B16.47: geometria de consulta, aun no habilitada. --}}
-            @foreach(['A', 'B'] as $serie300)
-                @php
-                    $tabla300 = $modeloConCatalogo
-                        && \App\Services\BridasB1647Catalogo::buscar(
-                            $serie300, '300', $npsBrida
-                        ) !== null;
-                @endphp
-                <option value="ASME B16.47 Serie {{ $serie300 }} Clase 300" disabled>
-                    ASME B16.47 Serie {{ $serie300 }} Clase 300
-                    ({{ $tabla300 ? 'geometria documentada; pendiente de aprobacion BSH' : 'sin geometria para esta medida' }})
-                </option>
-            @endforeach
             @if(
     !in_array((string) $modelo, ['1110', '2210'], true)
     || \App\Services\DimensionesBridaService::combinacionDisponible(
@@ -405,49 +383,13 @@ tipo de arco, normativa, amplia gama de estilos de primera calidad')
 @else
     <option value="ANSI B16.5 #300" disabled>ANSI B16.5 #300 (no disponible para esta medida)</option>
 @endif
-            {{-- SAE 3000 y DIN 20504 no disponen de geometria catalogada. --}}
-            <option value="SAE 3000" disabled>SAE 3000 (sin tabla dimensional verificada)</option>
-            <option value="DIN 20504" disabled>DIN 20504 (sin tabla dimensional verificada)</option>
-            {{-- DIN 2501: existen tablas internas PN6/10/16/25 para NPS
-                 8,10,12,14,16,20 en los modelos 1110/2210. Ninguna
-                 combinacion esta autorizada para generar fichas publicas. --}}
-            @php
-                $esModeloDin = in_array((string) $modelo, ['1110', '2210'], true);
-                $filaDin = $esModeloDin
-                    ? \App\Services\DimensionesOriginalesJuntaService::buscar(
-                        (string) $modelo,
-                        trim((string) ($filaBrida[1] ?? ''))
-                    )
-                    : null;
-            @endphp
-            @foreach(['PN6', 'PN10', 'PN16', 'PN25'] as $pnDin)
-                @php
-                    $dinCatalogada = $filaDin !== null
-                        && \App\Services\DimensionesBridaService::combinacionDisponible(
-                            $filaDin,
-                            (string) $modelo,
-                            'DIN 2501 ' . $pnDin
-                        );
-                @endphp
-                <option value="DIN 2501 {{ $pnDin }}" disabled>
-                    DIN 2501 {{ $pnDin }}
-                    ({{ $dinCatalogada ? 'dimensiones catalogadas; pendiente de aprobacion de ingenieria' : 'sin dimensiones para este modelo y medida' }})
-                </option>
-            @endforeach
+            {{-- Conexion SAE 3000 y DIN 20504: sin tabla dimensional validada. --}}
+            <option value="SAE 3000" disabled>SAE 3000 (pendiente de validacion tecnica)</option>
+            <option value="DIN 20504" disabled>DIN 20504 (pendiente de validacion tecnica)</option>
+            {{-- DIN 2501 existe para ensayos internos, no para generar fichas publicas. --}}
+            <option value="DIN 2501" disabled>DIN 2501 (pendiente de validacion tecnica)</option>
           </select>
   
-          @if(in_array((string) $modelo, ['1110', '2210'], true))
-            <p class="text-sm text-gray-700 my-2" role="note">
-              ANSI/ASME B16.5 cubre NPS 1/2 a 24; ASME B16.47 cubre
-              NPS 26 a 60. Las opciones ASME 125/150 A y 250/300 A
-              son designaciones comerciales de perforacion, no normas
-              ASME independientes. La disponibilidad de dimensiones no
-              certifica la presion admisible del cuerpo de la junta.
-              SAE 3000 pertenece a conexiones hidraulicas Code 61 y
-              DIN 20504 requiere identificar su referencia tecnica.
-            </p>
-          @endif
-
           @if(!in_array((string) $modelo, ['1110', '2210'], true))
             <p class="text-sm text-amber-900 my-2" role="note">
               En este modelo, la normativa elegida se registra como referencia comercial.
