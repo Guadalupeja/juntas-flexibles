@@ -49,8 +49,7 @@ class EstadoNormativasSelectorTest extends TestCase
                     'seleccionar',
                     'ASME 125/150 A',
                     'ASME 250/300 A',
-                    'ASME B16.47 Serie A Clase 150',
-                    'ASME B16.47 Serie B Clase 150',
+                    'ASME B16.47',
                     'ANSI B16.5 #150',
                     'ANSI B16.5 #300',
                     'SAE 3000',
@@ -68,6 +67,8 @@ class EstadoNormativasSelectorTest extends TestCase
                 );
                 $this->assertStringNotContainsString('DIN 2501 PN6', $select[1]);
                 $this->assertStringNotContainsString('Serie A Clase 300', $select[1]);
+                $this->assertStringNotContainsString('ASME B16.47 Serie A Clase 150', $select[1]);
+                $this->assertStringNotContainsString('ASME B16.47 Serie B Clase 150', $select[1]);
             }
         }
     }
