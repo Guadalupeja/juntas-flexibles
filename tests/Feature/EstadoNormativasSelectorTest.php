@@ -54,12 +54,18 @@ class EstadoNormativasSelectorTest extends TestCase
 
     public function test_din_fuera_de_catalogo_se_marca_como_no_disponible(): void
     {
-        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '1'));
+        // NPS 1 se incorporo a las tablas DIN al ampliar el catalogo.
+        // NPS 18 sigue fuera de las correspondencias NPS-DN disponibles.
+        $respuesta = $this->post('/filtros-seleccion', $this->datos('1110', '18'));
         $respuesta->assertOk();
 
         $html = $respuesta->getContent();
 
         foreach (['PN6', 'PN10', 'PN16', 'PN25'] as $pn) {
+            $this->assertNull(
+                \App\Services\BridasDin2501Catalogo::buscar($pn, '18'),
+                "NPS 18 no debe figurar en el catalogo DIN $pn"
+            );
             $this->assertMatchesRegularExpression(
                 '/<option\\s+value="DIN 2501 ' . $pn . '"\\s+disabled>\\s*DIN 2501 ' . $pn
                     . '\\s*\\(sin dimensiones para este modelo y medida\\)\\s*<\\/option>/',
