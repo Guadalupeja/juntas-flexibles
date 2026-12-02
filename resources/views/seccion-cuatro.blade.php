@@ -97,9 +97,16 @@ dimensiones, normativa, intervalos de temperatura de los materiales')
           <h3 class="text-sm font-light">Material de fabricación de las bridas: <strong class="font-bold">{{ $material_bridas }}</strong></h3>
           <h3 class="text-sm font-light">Tipo de brida: <strong class="font-bold">{{ $tipo_brida }}</strong></h3>
           <h3 class="text-sm font-light">
-            Presión Máxima de diseño, Vacío máximo de diseño y rango de movimientos acorde a Normativa seleccionada: 
+            Normativa de brida seleccionada:
             <strong class="font-bold">{{ $normativas_brida }}</strong>
           </h3>
+          @if(!in_array((string) $modelo, ['1110', '2210'], true))
+            <p class="text-sm font-light">
+              Referencia comercial: este modelo no cuenta con tabla de conexion de brida
+              validada en el configurador. Se conservan las dimensiones originales;
+              validar conexion y presion admisible con el fabricante.
+            </p>
+          @endif
         </section>
       
         <div class="imagen-container flex flex-col items-center justify-center space-y-4 md:h-[50vh]">
