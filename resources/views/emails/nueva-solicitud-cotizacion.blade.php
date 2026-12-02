@@ -33,6 +33,14 @@
                 <tr><td style="color:#777;">Temperatura de operación</td><td>{{ $quoteRequest->temperatura_manejar }}</td></tr>
               </table>
 
+              @if($quoteRequest->fabricacion_especial)
+                <p style="padding:12px; border:1px solid #bc772e; background:#fff8ed; color:#663c12; font-size:13px;">
+                  <strong>FABRICACIÓN ESPECIAL / BAJO ESPECIFICACIÓN</strong><br>
+                  La normativa indicada es una referencia de conexión, no una
+                  declaración de conformidad. Confirmar geometría de brida,
+                  perforaciones, presión y factibilidad con BSH antes de fabricar.
+                </p>
+              @endif
               <h2 style="font-size:15px; color:#5a0f0d; margin:0 0 10px;">Configuración de la junta</h2>
               <table role="presentation" width="100%" cellpadding="6" cellspacing="0" style="font-size:14px;">
                 <tr><td style="width:160px; color:#777;">Modelo</td><td>{{ $quoteRequest->modelo }}</td></tr>
@@ -40,7 +48,7 @@
                 <tr><td style="color:#777;">Material exterior</td><td>{{ $quoteRequest->materiales2 }}</td></tr>
                 <tr><td style="color:#777;">Refuerzo</td><td>{{ $quoteRequest->refuerzo }}</td></tr>
                 <tr><td style="color:#777;">Tipo de arco</td><td>{{ $quoteRequest->tipos_arco }}</td></tr>
-                <tr><td style="color:#777;">Normativa de bridas</td><td>{{ $quoteRequest->normativas_brida }}</td></tr>
+                <tr><td style="color:#777;">{{ $quoteRequest->fabricacion_especial ? 'Conexión solicitada como referencia' : 'Normativa de bridas' }}</td><td>{{ $quoteRequest->normativas_brida }}</td></tr>
                 <tr><td style="color:#777;">Material de bridas</td><td>{{ $quoteRequest->material_bridas }}</td></tr>
                 <tr><td style="color:#777;">Tipo de brida</td><td>{{ $quoteRequest->tipo_brida }}</td></tr>
               </table>
