@@ -67,6 +67,7 @@ class QuoteRequestController extends Controller
 
         return response()->json([
             'ok' => true,
+            'request_id' => (int) $quoteRequest->id,
             'message' => '¡Gracias! Recibimos tu solicitud, un asesor de BSH te contactará muy pronto.',
         ]);
     }

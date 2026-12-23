@@ -152,6 +152,7 @@
         whatsapp: '',
       },
       async enviar() {
+        if (this.loading || this.sent) return;
         this.loading = true;
         this.error = null;
         try {
@@ -171,6 +172,22 @@
             const primerError = data.errors ? Object.values(data.errors)[0][0] : null;
             this.error = primerError || data.message || 'No pudimos enviar tu solicitud. Intenta de nuevo.';
             return;
+          }
+
+          if (!data || data.ok !== true || !Number.isSafeInteger(data.request_id) || data.request_id < 1) {
+            this.error = 'No pudimos confirmar el registro de tu solicitud. Intenta de nuevo.';
+            return;
+          }
+
+          try {
+            window.dataLayer = window.dataLayer || [];
+            window.dataLayer.push({
+              event: 'jex_lead_success',
+              lead_source: 'cotiza_esta_junta',
+              transaction_id: 'JEX-' + data.request_id
+            });
+          } catch (trackingError) {
+            // La medicion no debe interrumpir la confirmacion de una solicitud guardada.
           }
 
           this.successMessage = data.message || '¡Gracias! Un asesor te contactará pronto.';

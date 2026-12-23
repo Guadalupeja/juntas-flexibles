@@ -975,6 +975,7 @@ Fabricación Express Juntas Bridadas.Todos los materiales y normas')
                    region   : 'na1',
                    portalId : '7547674',
                    formId   : 'e391047b-0ba7-411a-85bc-4c528141e149',
+                      onFormSubmitted: window.JexHubspotLead.createCallback('e391047b-0ba7-411a-85bc-4c528141e149'),
                    target   : '#hubspot-form'
                  });
                }
